@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Obsidian 运行时状态（高频变动，无版本价值）
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache/
+
+# Claudian / Codex 本地状态与对话记录
+.claudian/
+.codex/
+
+# ResearchVault 临时产物
+.researchvault/ingest-runs/
+ResearchVault_Archive/
+
+# 机器相关配置（模板 config.example.toml 保留）
+config.toml

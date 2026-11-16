@@ -1,0 +1,15 @@
+# Copy to config.toml and edit the paths for this machine.
+
+[paths]
+vault_root = "/Volumes/Scholarship/Obsidian/Obsidian&Zotreo"
+zotero_data_dir = "/Volumes/Scholarship/Zotreo/Zotero数据目录"
+archive_root = "/Volumes/Scholarship/Obsidian/Obsidian&Zotreo/ResearchVault_Archive"
+# Set this to the installed mineru-kit executable.
+mineru_executable = "/Volumes/Scholarship/Obsidian/.venvs/mineru-4.2.0/bin/mineru-kit"
+
+# Folder names inside the vault. Change these only if you rename the folders.
+[layout]
+knowledge = "知识库"
+notes = "精读笔记"
+fulltext = "全文"
+templates = "模板"
