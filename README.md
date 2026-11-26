@@ -2,7 +2,7 @@
 
 这不是单个“论文精读 skill”，而是一整条 Zotero 文献处理工作流的打包仓库。
 
-仓库当前包含 7 个核心 skill 和 7 个模板文件，用来覆盖：
+仓库当前包含 8 个核心 skill 和 7 个模板文件，用来覆盖：
 
 - 论文分类批处理与断点续跑
 - 论文元数据、批注、全文缓存提取
@@ -11,6 +11,7 @@
 - 研究知识库的模板化维护与跨论文综合
 - ResearchVault 内的 Note-first 文献检索与原文核验
 - Zotero、Fulltext、精读笔记和 Knowledge 的端到端编排
+- 从单篇论文制作中文前置知识学习指南
 
 ## 目录结构
 
@@ -18,7 +19,8 @@
 Obsidian&Zotreo/                      ← 仓库根 = ResearchVault / Obsidian vault 根
 ├── paths.md                          ← 本机路径权威配置（使用前先读）
 ├── README.md
-├── skills/                           ← 7 个核心 skill
+├── skills/                           ← 核心 skill（8 个主工作流）
+│   ├── paper-prerequisite-guide/
 │   ├── zotero-collection-manager/
 │   ├── zotero-data-fetcher/
 │   ├── zotero-fulltext-archiver/
@@ -119,11 +121,21 @@ Obsidian&Zotreo/                      ← 仓库根 = ResearchVault / Obsidian v
 
 用于回答基于当前 ResearchVault 的文献问题。它以 Analytical Notes 为默认检索入口，以相应 Fulltext 或 Zotero PDF 做定向补充与核验，避免无边界扫描全文库。
 
+### `skills/paper-prerequisite-guide`
+
+用于为一篇指定论文制作中文前置知识学习指南。它强调：
+
+- 先读论文并建立 `paper map`、`number ledger` 和依赖矩阵，再写正文
+- 只补论文真正需要的前置知识，不写成领域教科书
+- 每章采用“直觉 → 定义/公式 → 例子/数字 → 论文钩子 → 检查点”的结构
+- 检查点必须有精简答案、`🔘 原文` 跳转和 `↩ 检查点回跳`
+- 所有数字、公式、图表结论必须可追溯到论文原文
+
 ## 使用建议
 
 - 如果你是把这些 skill 用于 Codex 或类似代理系统，建议保持当前目录结构不变。
 - `zotero-analytical-writer` 使用 `/Volumes/Scholarship/Obsidian/Obsidian&Zotreo/模板/论文精读模板.md`；知识库维护 skill 使用 `/Volumes/Scholarship/Obsidian/Obsidian&Zotreo/模板/知识库模板`。
-- 本仓库的 7 个 skill 以仓库级方式安装于 `.agents/skills/`，仅对本仓库生效，不影响其他项目；请勿复制到全局技能目录（`~/.codex/skills`）。
+- 本仓库的 8 个核心 skill 以仓库级方式安装于 `.agents/skills/`，仅对本仓库生效，不影响其他项目；请勿复制到全局技能目录（`~/.codex/skills`）。
 - `skills/` 为源目录，`.agents/skills/` 为 Codex 实际加载的部署副本；修改 `skills/` 后需同步刷新 `.agents/skills/`。
 
 ## 分支模型
