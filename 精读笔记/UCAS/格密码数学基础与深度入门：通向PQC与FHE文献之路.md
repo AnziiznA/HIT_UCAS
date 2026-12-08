@@ -17,11 +17,11 @@ target_reader: "希望快速入门并深入掌握格密码数学底座，读完�
 
 # 格密码数学基础与深度入门：通向 PQC 与 FHE 文献之路
 
-> 这份文档的目标只有一个：**读完之后，你打开一篇 PQC（Post-Quantum Cryptography，后量子密码）或 FHE（Fully Homomorphic Encryption，全同态加密）领域的标准与论文，从摘要到参数表、从数学推导到系统架构，每一段都知道它在算什么、为什么这么设计、数字从哪来。**
+> 这份文档的目标只有一个：**读完之后，你打开一篇 PQC<span style="color:red">（Post-Quantum Cryptography，后量子密码）</span>或 FHE<span style="color:red">（Fully Homomorphic Encryption，全同态加密）</span>领域的标准与论文，从摘要到参数表、从数学推导到系统架构，每一段都知道它在算什么、为什么这么设计、数字从哪来。**
 >
 > 覆盖的主要体系包括：
-> - **PQC 方向**：NIST（National Institute of Standards and Technology，美国国家标准与技术研究院）发布的 FIPS（Federal Information Processing Standards，联邦信息处理标准）203/204，以及 FALCON（Fast-Fourier Lattice-based Compact Signatures over NTRU，基于 NTRU 格的快速傅里叶紧凑签名；NTRU 指 N-th degree Truncated polynomial Ring Units，N 次截断多项式环密码体制）；
-> - **FHE 方向**：BGV（Brakerski-Gentry-Vaikuntanathan，BGV 整数全同态加密方案）、BFV（Brakerski/Fan-Vercauteren，BFV 尺度不变整数全同态加密方案）、CKKS（Cheon-Kim-Kim-Song，CKKS 近似算术全同态加密方案）、TFHE（Fast Fully Homomorphic Encryption over the Torus，环面全同态加密方案）及各类硬件加速论文。
+> - **PQC 方向**：NIST<span style="color:red">（National Institute of Standards and Technology，美国国家标准与技术研究院）</span>发布的 FIPS<span style="color:red">（Federal Information Processing Standards，联邦信息处理标准）</span>203/204，以及 FALCON<span style="color:red">（Fast-Fourier Lattice-based Compact Signatures over NTRU，基于 NTRU 格的快速傅里叶紧凑签名；NTRU 指 N-th degree Truncated polynomial Ring Units，N 次截断多项式环密码体制）</span>；
+> - **FHE 方向**：BGV<span style="color:red">（Brakerski-Gentry-Vaikuntanathan，BGV 整数全同态加密方案）</span>、BFV<span style="color:red">（Brakerski/Fan-Vercauteren，BFV 尺度不变整数全同态加密方案）</span>、CKKS<span style="color:red">（Cheon-Kim-Kim-Song，CKKS 近似算术全同态加密方案）</span>、TFHE<span style="color:red">（Fast Fully Homomorphic Encryption over the Torus，环面全同态加密方案）</span>及各类硬件加速论文。
 >
 > 它不替代密码学专著，也不替代原论文。它做的是“把你读文献时缺的那几块数学拼图按依赖顺序补上”。
 
@@ -33,18 +33,18 @@ target_reader: "希望快速入门并深入掌握格密码数学底座，读完�
 
 如果你现在只有五分钟，记住下面五句话，它们就是整套现代格密码与 FHE/PQC 文献的骨架：
 
-1. **传统公钥密码会被量子计算机秒破**：RSA（Rivest-Shamir-Adleman，RSA 非对称公钥密码体制）和 ECC（Elliptic Curve Cryptography，椭圆曲线密码）依赖整数分解与椭圆曲线离散对数，底层都有隐藏的周期/阿贝尔群结构，会被 Shor 算法在多项式时间内击穿。
-2. **格密码的秘密武器是“带微小噪声的线性方程组”**：没有噪声的线性方程 $As = b \pmod q$ 可以被高斯消元秒破；加上极小的随机噪声变成 $As + e = b \pmod q$——即 **LWE（Learning With Errors，容错学习问题）**——在几何上就变成“在网格中找离目标点最近的格点”——即 **BDD（Bounded Distance Decoding，有界距离解码）/ CVP（Closest Vector Problem，最近向量问题）**——连量子计算机也只能靠指数级格基约化 BKZ（Block Korkine-Zolotarev，分块 Korkine-Zolotarev 格基约化算法）硬啃。
-3. **为了性能，必须把随机矩阵换成多项式环**：标准 LWE 公钥太大、乘法 $O(n^2)$ 太慢。于是人们搬出分圆多项式环 $R_q = \mathbb{Z}_q[X]/(X^N+1)$，衍生出 **RLWE（Ring Learning With Errors，环容错学习）**——FHE 最爱，支持 SIMD（Single Instruction, Multiple Data，单指令多数据并行）槽位——和 **MLWE（Module Learning With Errors，模容错学习）**——PQC 最爱，固定环长靠秩 $k$ 调安全级——并用 **NTT（Number Theoretic Transform，数论变换）**把乘法压到 $O(N \log N)$。
-4. **FHE 文献的全部花样，本质上只为解决乘法带来的两个灾难**：同态加法天然线性，但密文相乘会导致**维度膨胀**（出现 $s^2$）和**噪声平方级增长**。于是就有了三大核心算子：**KeySwitch（Key Switching，密钥切换，压回二维）**、**ModSwitch（Modulus Switching，模数切换）/ Rescale（Rescaling，重缩放，压低噪声与尺度）**、**Bootstrapping（自举，密文下重加密清零噪声）**，以及解决千比特模数的 **RNS（Residue Number System，余数系统）**。
-5. **PQC 文献的核心博弈，在于抗主动攻击与不泄露私钥方向**：基础加密内核 K-PKE（Kyber Public-Key Encryption，Kyber 公钥加密）抗不了选择密文攻击，必须套上 **FO（Fujisaki-Okamoto，藤崎-冈本）变换**（重加密检验 + 隐式拒绝）升级为 ML-KEM（Module-Lattice-Based Key-Encapsulation Mechanism，基于模格的密钥封装机制）；格签名则必须防止签名响应向量泄露私钥方向，分化出 **Fiat-Shamir with Aborts（带中止的 Fiat-Shamir 范式，对应 ML-DSA：Module-Lattice-Based Digital Signature Algorithm，基于模格的数字签名算法）**与 **GPV（Gentry-Peikert-Vaikuntanathan）陷门高斯采样**（对应 FALCON）两条路线。
+1. **传统公钥密码会被量子计算机秒破**：RSA<span style="color:red">（Rivest-Shamir-Adleman，RSA 非对称公钥密码体制）</span>和 ECC<span style="color:red">（Elliptic Curve Cryptography，椭圆曲线密码）</span>依赖整数分解与椭圆曲线离散对数，底层都有隐藏的周期/阿贝尔群结构，会被 Shor 算法在多项式时间内击穿。
+2. **格密码的秘密武器是“带微小噪声的线性方程组”**：没有噪声的线性方程 $As = b \pmod q$ 可以被高斯消元秒破；加上极小的随机噪声变成 $As + e = b \pmod q$——即 **LWE**<span style="color:red">（Learning With Errors，容错学习问题）</span>——在几何上就变成“在网格中找离目标点最近的格点”——即 **BDD**<span style="color:red">（Bounded Distance Decoding，有界距离解码）</span>/ **CVP**<span style="color:red">（Closest Vector Problem，最近向量问题）</span>——连量子计算机也只能靠指数级格基约化 BKZ<span style="color:red">（Block Korkine-Zolotarev，分块 Korkine-Zolotarev 格基约化算法）</span>硬啃。
+3. **为了性能，必须把随机矩阵换成多项式环**：标准 LWE 公钥太大、乘法 $O(n^2)$ 太慢。于是人们搬出分圆多项式环 $R_q = \mathbb{Z}_q[X]/(X^N+1)$，衍生出 **RLWE**<span style="color:red">（Ring Learning With Errors，环容错学习）</span>——FHE 最爱，支持 SIMD<span style="color:red">（Single Instruction, Multiple Data，单指令多数据并行）</span>槽位——和 **MLWE**<span style="color:red">（Module Learning With Errors，模容错学习）</span>——PQC 最爱，固定环长靠秩 $k$ 调安全级——并用 **NTT**<span style="color:red">（Number Theoretic Transform，数论变换）</span>把乘法压到 $O(N \log N)$。
+4. **FHE 文献的全部花样，本质上只为解决乘法带来的两个灾难**：同态加法天然线性，但密文相乘会导致**维度膨胀**（出现 $s^2$）和**噪声平方级增长**。于是就有了三大核心算子：**KeySwitch**<span style="color:red">（Key Switching，密钥切换，压回二维）</span>、**ModSwitch**<span style="color:red">（Modulus Switching，模数切换）</span>/ **Rescale**<span style="color:red">（Rescaling，重缩放，压低噪声与尺度）</span>、**Bootstrapping**<span style="color:red">（自举，密文下重加密清零噪声）</span>，以及解决千比特模数的 **RNS**<span style="color:red">（Residue Number System，余数系统）</span>。
+5. **PQC 文献的核心博弈，在于抗主动攻击与不泄露私钥方向**：基础加密内核 K-PKE<span style="color:red">（Kyber Public-Key Encryption，Kyber 公钥加密）</span>抗不了选择密文攻击，必须套上 **FO<span style="color:red">（Fujisaki-Okamoto，藤崎-冈本）</span>变换**（重加密检验 + 隐式拒绝）升级为 ML-KEM<span style="color:red">（Module-Lattice-Based Key-Encapsulation Mechanism，基于模格的密钥封装机制）</span>；格签名则必须防止签名响应向量泄露私钥方向，分化出 **Fiat-Shamir with Aborts**<span style="color:red">（带中止的 Fiat-Shamir 范式，对应 ML-DSA：Module-Lattice-Based Digital Signature Algorithm，基于模格的数字签名算法）</span>与 **GPV<span style="color:red">（Gentry-Peikert-Vaikuntanathan）</span>陷门高斯采样**（对应 FALCON）两条路线。
 
 ### 0.2 三条阅读路线
 
 | 路线 | 适合 | 做法 | 大约用时 |
 |---|---|---|---|
 | **A. PQC 速通** | 主攻 ML-KEM / ML-DSA / FALCON 算法或芯片实现 | 读第 0、1（1.1–1.2, 1.5–1.6）、2（2.1–2.2, 2.4）、3、4（4.1, 4.3）、5 章 + 附录 B | 4–6 小时 |
-| **B. FHE 系统与加速** | 主攻 BGV / BFV / CKKS / TFHE 或 GPU（Graphics Processing Unit，图形处理器）/ FPGA（Field-Programmable Gate Array，现场可编程门阵列）/ ASIC（Application-Specific Integrated Circuit，专用集成电路）加速器 | 第 0、1（1.1–1.2, 1.6）、2（2.2, 2.4）、3、4（全章）、6 章 + 第 7–9 章、附录 B | 6–10 小时 |
+| **B. FHE 系统与加速** | 主攻 BGV / BFV / CKKS / TFHE 或 GPU<span style="color:red">（Graphics Processing Unit，图形处理器）</span>/ FPGA<span style="color:red">（Field-Programmable Gate Array，现场可编程门阵列）</span>/ ASIC<span style="color:red">（Application-Specific Integrated Circuit，专用集成电路）</span>加速器 | 第 0、1（1.1–1.2, 1.6）、2（2.2, 2.4）、3、4（全章）、6 章 + 第 7–9 章、附录 B | 6–10 小时 |
 | **C. 扎实全通** | 要独立做理论研究、看懂安全归约或严谨定参 | 第 0–6 章全读（不跳过 ☆）+ 第 7 章三档自测 + 第 10 章延伸阅读 | 12–16 小时 |
 
 带 ★ 的是必读（★ 越多越核心），带 ☆ 的是理论加深/选读，可以第二遍再补。
@@ -88,13 +88,13 @@ target_reader: "希望快速入门并深入掌握格密码数学底座，读完�
              └───────────────────────┘
 ```
 
-> 图中首次出现的缩写：GSO（Gram-Schmidt Orthogonalization，格拉姆-施密特正交化）、SVP（Shortest Vector Problem，最短向量问题）、SIS（Short Integer Solution，小整数解问题）、CRT（Chinese Remainder Theorem，中国剩余定理）。
+> 图中首次出现的缩写：GSO<span style="color:red">（Gram-Schmidt Orthogonalization，格拉姆-施密特正交化）</span>、SVP<span style="color:red">（Shortest Vector Problem，最短向量问题）</span>、SIS<span style="color:red">（Short Integer Solution，小整数解问题）</span>、CRT<span style="color:red">（Chinese Remainder Theorem，中国剩余定理）</span>。
 
 **关键依赖只有三条**，别被图吓到：
 
 - 不懂 **好基/坏基 + LWE 加噪声几何含义**（第 1–2 章），就看不懂为什么加密安全、解密就是解 BDD。
-- 不懂 **分圆环 $R_q$ + 典范嵌入 + NTT**（第 3–4.1 章），就看不懂 ML-KEM 的 `BaseCaseMultiply`（基础情形乘法）和 CKKS 的复数 SIMD 槽位。
-- 不懂 **RNS + Gadget（工具矩阵/进制切片）分解（KeySwitch）+ ModSwitch/Rescale**（第 4.2、6.2 章），就看不懂 FHE 文献为什么动辄几百 MB 密钥、为什么要调 `dnum`（Digit Number，进制分解块数）和做 `ModUp`（Modulus Up，模数基扩展）/`ModDown`（Modulus Down，模数基缩减）。
+- 不懂 **分圆环 $R_q$ + 典范嵌入 + NTT**（第 3–4.1 章），就看不懂 ML-KEM 的 `BaseCaseMultiply`<span style="color:red">（基础情形乘法）</span>和 CKKS 的复数 SIMD 槽位。
+- 不懂 **RNS + Gadget<span style="color:red">（工具矩阵/进制切片）</span>分解（KeySwitch）+ ModSwitch/Rescale**（第 4.2、6.2 章），就看不懂 FHE 文献为什么动辄几百 MB 密钥、为什么要调 `dnum`<span style="color:red">（Digit Number，进制分解块数）</span>和做 `ModUp`<span style="color:red">（Modulus Up，模数基扩展）</span>/`ModDown`<span style="color:red">（Modulus Down，模数基缩减）</span>。
 
 ### 0.4 每章的统一结构
 
@@ -109,7 +109,7 @@ target_reader: "希望快速入门并深入掌握格密码数学底座，读完�
 
 ## 1. 欧氏格的几何与线性代数基础
 
-> 格密码所有的“安全感”都来自高维点阵的几何复杂性。读论文时看到的 $\mathcal{L}(B)$、$\lambda_1$、对偶格、BKZ 块大小 $\beta$、Lattice Estimator（格安全强度估算器），全部出自这一章。
+> 格密码所有的“安全感”都来自高维点阵的几何复杂性。读论文时看到的 $\mathcal{L}(B)$、$\lambda_1$、对偶格、BKZ 块大小 $\beta$、Lattice Estimator<span style="color:red">（格安全强度估算器）</span>，全部出自这一章。
 
 ### 1.1 格的严格定义：连续空间中的离散网格 ★
 
@@ -122,11 +122,11 @@ target_reader: "希望快速入门并深入掌握格密码数学底座，读完�
 
 $$ \mathcal{L}(B) = \left\{ \sum_{i=1}^n x_i b_i \;\middle|\; x_i \in \mathbb{Z} \right\} = \{ B x \mid x \in \mathbb{Z}^n \} $$
 
-其中 $m$ 称为格的**维数（Dimension）**，$n$ 称为格的**秩（Rank）**。当 $m = n$ 时称为**满秩格（Full-rank Lattice）**。密码学里几乎所有的格——如 $q$-ary 格（模 $q$ 周期格，$q$-ary Lattice）、理想格——都是满秩的整格（$\mathcal{L} \subseteq \mathbb{Z}^n$）。
+其中 $m$ 称为格的**维数（Dimension）**，$n$ 称为格的**秩（Rank）**。当 $m = n$ 时称为**满秩格（Full-rank Lattice）**。密码学里几乎所有的格——如 $q$-ary 格<span style="color:red">（模 <i>q</i> 周期格，<i>q</i>-ary Lattice）</span>、理想格——都是满秩的整格（$\mathcal{L} \subseteq \mathbb{Z}^n$）。
 
 ### 1.2 基的非唯一性与幺模变换：好基 vs 坏基 ★★★
 
-在普通线性代数里，可逆矩阵 $U \in \text{GL}_n(\mathbb{R})$（General Linear Group，一般线性群）都能做基变换；但在格里，系数只能取**整数**，所以基变换矩阵也受到极苛刻的限制。
+在普通线性代数里，可逆矩阵 $U \in \text{GL}_n(\mathbb{R})$<span style="color:red">（General Linear Group，一般线性群）</span>都能做基变换；但在格里，系数只能取**整数**，所以基变换矩阵也受到极苛刻的限制。
 
 **定理（基等价条件）**：设 $B, B' \in \mathbb{R}^{m \times n}$ 均列满秩，则 $\mathcal{L}(B) = \mathcal{L}(B')$ 当且仅当存在一个**幺模矩阵（Unimodular Matrix）** $U \in \text{GL}_n(\mathbb{Z})$（即 $U \in \mathbb{Z}^{n \times n}$ 且 $|\det(U)| = 1$），使得：
 
@@ -157,7 +157,7 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
    $$ B'^{-1} t = \frac{1}{2} \begin{bmatrix} 6(1.15) - 4(1.90) \\ -4(1.15) + 3(1.90) \end{bmatrix} = \frac{1}{2} \begin{bmatrix} -0.70 \\ 1.10 \end{bmatrix} = \begin{bmatrix} -0.35 \\ 0.55 \end{bmatrix} \xrightarrow{\text{四舍五入}} \begin{bmatrix} 0 \\ 1 \end{bmatrix} \implies B' \begin{bmatrix} 0 \\ 1 \end{bmatrix} = \begin{bmatrix} 4 \\ 6 \end{bmatrix} $$
    结果直接飞到了 $(4, 6)^\top$，离目标点距离高达 $5.0$！原因正是坏基逆矩阵 $B'^{-1}$ 的条件数太大，把微小的噪声偏移瞬间放大并推过了 $[-0.5, 0.5]$ 的取整边界。
 
-> **记住这个直觉**：在格密码——尤其是 FALCON 陷门签名和早期 GGH（Goldreich-Goldwasser-Halevi，GGH 格加密体制）加密——里，**私钥/陷门 = 好基**，**公钥 = 坏基**。知道好基就能轻松求最近格点，只有坏基的攻击者必须先花指数时间把基“约化变好”。
+> **记住这个直觉**：在格密码——尤其是 FALCON 陷门签名和早期 GGH<span style="color:red">（Goldreich-Goldwasser-Halevi，GGH 格加密体制）</span>加密——里，**私钥/陷门 = 好基**，**公钥 = 坏基**。知道好基就能轻松求最近格点，只有坏基的攻击者必须先花指数时间把基“约化变好”。
 
 > **↩ 检查点回跳**：[[#^q-1-8-1|1.8-1]]
 
@@ -169,13 +169,13 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
    基本域体积是一个**与基的选择无关的格不变量**（因为 $|\det U|=1$）：
    $$ \det(\mathcal{L}) := \text{vol}(\mathcal{P}(B)) = \sqrt{\det(B^\top B)} $$
    满秩时 $\det(\mathcal{L}) = |\det(B)|$。行列式越大，格点越稀疏；行列式越小，格点越稠密。
-3. **Gram-Schmidt 正交化（Gram-Schmidt Orthogonalization，GSO）**：
+3. **Gram-Schmidt 正交化**<span style="color:red">（Gram-Schmidt Orthogonalization，GSO）</span>：
    递归定义基向量组对应的正交向量组 $\tilde{b}_1, \dots, \tilde{b}_n$：
    $$ \tilde{b}_1 = b_1, \qquad \tilde{b}_i = b_i - \sum_{j=1}^{i-1} \mu_{i,j} \tilde{b}_j, \quad \mu_{i,j} = \frac{\langle b_i, \tilde{b}_j \rangle}{\|\tilde{b}_j\|_2^2} $$
    注意 $\tilde{b}_i$ 通常不在格 $\mathcal{L}$ 里（因为 $\mu_{i,j} \notin \mathbb{Z}$），但它给出极有用的不变量分解式 $\det(\mathcal{L}) = \prod_{i=1}^n \|\tilde{b}_i\|_2$。
 4. **基质量指标**：
    - **正交缺陷（Orthogonality Defect）**：$\delta(B) = \frac{\prod_{i=1}^n \|b_i\|_2}{\det(\mathcal{L})} \ge 1$，完全正交时取 $1$。
-   - **Hadamard 比率（Hadamard Ratio）**：$\mathcal{H}(B) = \left( \frac{\det(\mathcal{L})}{\prod_{i=1}^n \|b_i\|_2} \right)^{1/n} \in (0, 1]$，越靠近 $1$ 基越好。
+   - **Hadamard 比率**<span style="color:red">（Hadamard Ratio）</span>：$\mathcal{H}(B) = \left( \frac{\det(\mathcal{L})}{\prod_{i=1}^n \|b_i\|_2} \right)^{1/n} \in (0, 1]$，越靠近 $1$ 基越好。
 
 ### 1.4 逐次最小长度、Minkowski 定理与高斯启发式 ★★
 
@@ -185,11 +185,11 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
    显然 $0 < \lambda_1(\mathcal{L}) \le \lambda_2(\mathcal{L}) \le \dots \le \lambda_n(\mathcal{L})$，其中 $\lambda_1(\mathcal{L})$ 是最短非零格向量的欧氏长度。
 2. **Minkowski 第一定理**：任意秩为 $n$ 的格必定存在短向量，满足：
    $$ \lambda_1(\mathcal{L}) \le \sqrt{n} \cdot \det(\mathcal{L})^{1/n} \quad \text{（高维渐近界 } \sqrt{\frac{2n}{\pi e}}\det(\mathcal{L})^{1/n}\text{）} $$
-3. **高斯启发式（Gaussian Heuristic, GH）**：
+3. **高斯启发式**<span style="color:red">（Gaussian Heuristic，GH）</span>：
    对于密码学里随机出现的 $n$ 维格，半径为 $R$ 的球内大约包含的格点数等于“球体积 / 基本域体积”：$\frac{V_n(R)}{\det(\mathcal{L})}$。令其等于 $1$，即可估计随机格真实的最短向量长度：
    $$ \text{gh}(\mathcal{L}) \approx \sqrt{\frac{n}{2\pi e}} \cdot \det(\mathcal{L})^{1/n} $$
 
-> **论文里怎么用 GH**：做安全性攻击分析时，攻击者会把私钥或误差向量埋入一个格里当成目标短向量 $v$。如果 $\|v\|_2 \ll \text{gh}(\mathcal{L})$，说明 $v$ 构成了全格里“鹤立鸡群”的唯一最短向量问题（Unique Shortest Vector Problem，uSVP）目标解，BKZ 更容易把它拽出来；反过来设计参数时要让它足够接近或隐匿在周围格点尺度中。
+> **论文里怎么用 GH**：做安全性攻击分析时，攻击者会把私钥或误差向量埋入一个格里当成目标短向量 $v$。如果 $\|v\|_2 \ll \text{gh}(\mathcal{L})$，说明 $v$ 构成了全格里“鹤立鸡群”的唯一最短向量问题<span style="color:red">（Unique Shortest Vector Problem，uSVP）</span>目标解，BKZ 更容易把它拽出来；反过来设计参数时要让它足够接近或隐匿在周围格点尺度中。
 
 > **↩ 检查点回跳**：[[#^q-1-8-2|1.8-2]]
 
@@ -201,7 +201,7 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
    $$ \mathcal{L}^* = \{ y \in \text{span}(\mathcal{L}) \mid \langle x, y \rangle \in \mathbb{Z}, \;\forall x \in \mathcal{L} \} $$
    若满秩基为 $B$，则对偶格基为 $B^{-\top}$，且 $\det(\mathcal{L}^*) = \det(\mathcal{L})^{-1}$。原格最短向量越长，对偶格就越密（Banaszczyk 转移定理：$1 \le \lambda_1(\mathcal{L}) \lambda_n(\mathcal{L}^*) \le n$）。
 2. **两类核心 $q$-ary 格**：给定模 $q$ 随机矩阵 $A \in \mathbb{Z}_q^{n \times m}$（通常 $m > n$）：
-   - **正交 $q$-ary 格（对应 SIS：Short Integer Solution，小整数解问题）**：
+   - **正交 $q$-ary 格**（对应 **SIS**<span style="color:red">：Short Integer Solution，小整数解问题</span>）：
      $$ \Lambda_q^\perp(A) = \{ z \in \mathbb{Z}^m \mid A z \equiv 0 \pmod q \}, \qquad \det(\Lambda_q^\perp(A)) \le q^n $$
    - **像空间 $q$-ary 格（对应 LWE）**：
      $$ \Lambda_q(A) = \{ y \in \mathbb{Z}^m \mid \exists s \in \mathbb{Z}_q^n \text{ s.t. } y \equiv A^\top s \pmod q \}, \qquad \det(\Lambda_q(A)) \ge q^{m-n} $$
@@ -213,17 +213,17 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
 
 > 几乎所有 PQC 和 FHE 论文都会在参数节写一句："We choose parameters to achieve $\lambda \ge 128$-bit security estimated by Lattice Estimator under the Core-SVP model." 下面拆开它的全部算账细节。
 
-1. **LLL（Lenstra-Lenstra-Lovász，LLL 格基约化算法）**：
+1. **LLL**<span style="color:red">（Lenstra-Lenstra-Lovász，LLL 格基约化算法）</span>：
    在**多项式时间**内把任意坏基约化到满足 Lovász 条件，输出的第一向量长度满足 $\|b_1\|_2 \le 2^{(n-1)/2} \lambda_1(\mathcal{L})$。由于近似因子是指数级 $2^{n/2}$，当 $n \ge 500$ 时 LLL 完全无法直接破译现代格密码，但它是一切高级攻击的免费预处理步骤。
 2. **BKZ-$\beta$（Block Korkine-Zolotarev）**：
-   用**块大小（Block Size）$\beta$** 在计算时间与基质量之间连续折中：每次取连续 $\beta$ 维的 GSO 投影子格，调用一次**精确 $\beta$ 维 SVP（Shortest Vector Problem，最短向量问题）求解器**（目前最强的是**格筛法 Lattice Sieving**），然后滑动窗口反复迭代。
+   用**块大小（Block Size）$\beta$** 在计算时间与基质量之间连续折中：每次取连续 $\beta$ 维的 GSO 投影子格，调用一次**精确 $\beta$ 维 SVP<span style="color:red">（Shortest Vector Problem，最短向量问题）</span>求解器**（目前最强的是**格筛法 Lattice Sieving**），然后滑动窗口反复迭代。
    - **约化质量**：输出向量长度满足 $\|b_1\|_2 \approx \delta_0(\beta)^n \det(\mathcal{L})^{1/n}$，根 Hermite 因子 $\delta_0(\beta)$ 随 $\beta$ 增大而趋近 $1$。
    - **指数时间代价（筛法）**：经典筛法需 $2^{0.292\beta + o(\beta)}$ 次操作；量子筛法（用 Grover 加速邻近向量搜索）需 $2^{0.265\beta + o(\beta)}$ 次操作。
-3. **Core-SVP（Core Shortest Vector Problem，核心最短向量问题安全模型）安全估算与两大攻击**：
+3. **Core-SVP<span style="color:red">（Core Shortest Vector Problem，核心最短向量问题安全模型）</span>安全估算与两大攻击**：
    - **Core-SVP 保守模型**：只计算 BKZ-$\beta$ **调用一次** $\beta$ 维筛法的指数成本（忽略低阶项与多次调用系数），即经典安全强度 $\approx 0.292\beta$ bits，量子安全强度 $\approx 0.265\beta$ bits。因此要达到 128-bit 经典安全，通常必须迫使攻击者使用 $\beta \gtrsim 128/0.292 \approx 438$（实务往往取 $\beta \ge 450$）。
    - **Primal Attack（原攻击）**：把 LWE 实例 $(A, b=As+e)$ 经过 Kannan 嵌入变成齐次格，使 $(s, e, 1)$ 成为唯一的极短向量（uSVP），用 BKZ 找出来。
    - **Dual Attack（对偶攻击）**：在 $\Lambda_q^\perp(A)$ 中用 BKZ 找短向量 $v$，然后算 $v^\top b = v^\top e \pmod q$；因为 $v$ 和 $e$ 都短，$v^\top e$ 集中在 $0$ 附近，从而与均匀随机样本区分开。
-   - **Lattice Estimator**：由 Martin Albrecht 等维护的开源 Python 工具，把论文参数 $(n, q, \chi_s, \chi_e)$ 输入后会自动穷举 Primal、Dual、Hybrid（混合攻击）等所有已知变体攻击并取最弱项的 $\beta$ 作为该参数集的实际安全比特数。
+   - **Lattice Estimator**：由 Martin Albrecht 等维护的开源 Python 工具，把论文参数 $(n, q, \chi_s, \chi_e)$ 输入后会自动穷举 Primal、Dual、Hybrid<span style="color:red">（混合攻击）</span>等所有已知变体攻击并取最弱项的 $\beta$ 作为该参数集的实际安全比特数。
 
 > **↩ 检查点回跳**：[[#^q-1-8-4|1.8-4]]
 
@@ -260,21 +260,21 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
 
 ## 2. 格上困难问题、归约与噪声分布
 
-> 理论论文里满屏的 $\text{GapSVP}_\gamma$（Gap Shortest Vector Problem，间隙最短向量问题）、$\text{SIVP}_\gamma$（Shortest Independent Vectors Problem，最短线性无关向量问题）、$\text{BDD}$、SIS、LWE、$\eta_\epsilon(\mathcal{L})$（平滑参数）和 $\text{CBD}$（Centered Binomial Distribution，中心二项分布）到底谁是谁？这一章把“几何难题 $\to$ 平均难题 $\to$ 理论归约 $\to$ 实际噪声选型”的整条逻辑链一次穿起来。
+> 理论论文里满屏的 $\text{GapSVP}_\gamma$<span style="color:red">（Gap Shortest Vector Problem，间隙最短向量问题）</span>、$\text{SIVP}_\gamma$<span style="color:red">（Shortest Independent Vectors Problem，最短线性无关向量问题）</span>、$\text{BDD}$、SIS、LWE、$\eta_\epsilon(\mathcal{L})$<span style="color:red">（平滑参数）</span>和 $\text{CBD}$<span style="color:red">（Centered Binomial Distribution，中心二项分布）</span>到底谁是谁？这一章把“几何难题 $\to$ 平均难题 $\to$ 理论归约 $\to$ 实际噪声选型”的整条逻辑链一次穿起来。
 
 ### 2.1 经典几何困难问题：SVP、GapSVP、CVP、BDD 与 SIVP ★★
 
 1. **最短向量问题（SVP & $\gamma$-SVP & $\text{GapSVP}_\gamma$）**：
    - **精确 SVP**：给定格基 $B$，找非零向量 $v \in \mathcal{L}(B)\setminus\{0\}$ 使 $\|v\|_2 = \lambda_1(\mathcal{L})$。
    - **近似 $\gamma$-SVP（Search 搜索版）**：给定近似因子 $\gamma \ge 1$，找非零格向量 $v$ 使 $\|v\|_2 \le \gamma \cdot \lambda_1(\mathcal{L})$。
-   - **间隙最短向量问题（Gap Shortest Vector Problem，$\text{GapSVP}_\gamma$，Decision 判定版）**：给定基 $B$ 和阈值 $d > 0$，承诺输入必属以下两类之一，要求判定属于哪一类：YES 实例满足 $\lambda_1(\mathcal{L}(B)) \le d$；NO 实例满足 $\lambda_1(\mathcal{L}(B)) > \gamma \cdot d$。
-   > **读论文时的坑**：不要把 $\gamma$-SVP（搜索近似最短向量）和 $\text{GapSVP}_\gamma$（判定最短向量长度是否超过 $\gamma d$ 的间隙判定问题）混为一谈。Regev 等人的理论安全归约证明直接使用的是判定版 $\text{GapSVP}_\gamma$ 与搜索版 $\text{SIVP}_\gamma$（此时 $\gamma = \text{poly}(n)$，如 $\tilde{O}(n^{1.5})$）——而非 NP-hard（Non-deterministic Polynomial-time hard，非确定性多项式时间难）的常数近似因子 $\gamma=O(1)$。
+   - **间隙最短向量问题**（<span style="color:red">Gap Shortest Vector Problem，</span>$\text{GapSVP}_\gamma$，Decision 判定版）：给定基 $B$ 和阈值 $d > 0$，承诺输入必属以下两类之一，要求判定属于哪一类：YES 实例满足 $\lambda_1(\mathcal{L}(B)) \le d$；NO 实例满足 $\lambda_1(\mathcal{L}(B)) > \gamma \cdot d$。
+   > **读论文时的坑**：不要把 $\gamma$-SVP（搜索近似最短向量）和 $\text{GapSVP}_\gamma$（判定最短向量长度是否超过 $\gamma d$ 的间隙判定问题）混为一谈。Regev 等人的理论安全归约证明直接使用的是判定版 $\text{GapSVP}_\gamma$ 与搜索版 $\text{SIVP}_\gamma$（此时 $\gamma = \text{poly}(n)$，如 $\tilde{O}(n^{1.5})$）——而非 NP-hard<span style="color:red">（Non-deterministic Polynomial-time hard，非确定性多项式时间难）</span>的常数近似因子 $\gamma=O(1)$。
 
 2. **最近向量问题（CVP）与有界距离解码（$\text{BDD}_\gamma$）**：
    - **CVP（非齐次版 SVP）**：给定基 $B$ 和不在格上的目标点 $t \in \mathbb{R}^m$，找格点 $v \in \mathcal{L}(B)$ 最小化 $\|v - t\|_2$。
    - **$\text{BDD}_\gamma$（Bounded Distance Decoding）**：CVP 的承诺子问题，专门对应“格密文解密”。给定基 $B$ 和目标点 $t$，并**额外承诺** $t$ 离格足够近：$\text{dist}(t, \mathcal{L}) < \frac{\lambda_1(\mathcal{L})}{2\gamma}$（当 $\gamma \ge 1$ 时半径小于 $\lambda_1/2$，保证**最近格点唯一**），要求找出这唯一的最近格点 $v$。
 
-3. **最短线性无关向量问题（Shortest Independent Vectors Problem，$\text{SIVP}_\gamma$）**：
+3. **最短线性无关向量问题**（<span style="color:red">Shortest Independent Vectors Problem，</span>$\text{SIVP}_\gamma$）：
    给定秩为 $n$ 的基 $B$，输出 $n$ 个**线性无关**的格向量 $v_1, \dots, v_n \in \mathcal{L}(B)$，满足 $\max_i \|v_i\|_2 \le \gamma \cdot \lambda_n(\mathcal{L}(B))$。直观上就是要求“找出一整套能张成全空间的较短的好基”。
 
 > **↩ 检查点回跳**：[[#^q-2-6-1|2.6-1]]
@@ -291,7 +291,7 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
 2. **容错学习问题（LWE, Learning With Errors, Regev 2005）**：
    给定秘密向量 $s \in \mathbb{Z}_q^n$（从均匀分布或短分布采样），公开样本由独立均匀行 $a_i \xleftarrow{\$} \mathbb{Z}_q^n$ 与小误差 $e_i \leftarrow \chi$ 组成，堆叠成矩阵形式：
    $$ b = A s + e \pmod q, \qquad A \in \mathbb{Z}_q^{m \times n}, \; s \in \mathbb{Z}_q^n, \; e \in \mathbb{Z}^m $$
-   - **Search-LWE（搜索版 LWE）vs Decision-LWE（判定版 LWE）**：前者要求从 $(A, b)$ 中求出 $s$；后者要求区分 $(A, b)$ 究竟是 LWE 样本还是 $\mathbb{Z}_q^{m\times n} \times \mathbb{Z}_q^m$ 上的**真均匀随机样本**。当 $q$ 为多项式素数等常见模数时，**Decision-LWE 与 Search-LWE 多项式时间等价**！这就直接赋予了 LWE 密文“看起来像真随机数”的伪随机性，即满足 IND-CPA（Indistinguishability under Chosen-Plaintext Attack，选择明文攻击下的不可区分性）安全。
+   - **Search-LWE**<span style="color:red">（搜索版 LWE）</span> vs **Decision-LWE**<span style="color:red">（判定版 LWE）</span>：前者要求从 $(A, b)$ 中求出 $s$；后者要求区分 $(A, b)$ 究竟是 LWE 样本还是 $\mathbb{Z}_q^{m\times n} \times \mathbb{Z}_q^m$ 上的**真均匀随机样本**。当 $q$ 为多项式素数等常见模数时，**Decision-LWE 与 Search-LWE 多项式时间等价**！这就直接赋予了 LWE 密文“看起来像真随机数”的伪随机性，即满足 IND-CPA<span style="color:red">（Indistinguishability under Chosen-Plaintext Attack，选择明文攻击下的不可区分性）</span>安全。
    - **为什么必须加噪声 $e$？** 若 $e = 0$，攻击者只需取 $n$ 组线性无关方程做 $O(n^3)$ 高斯消元即可秒解出唯一 $s$；一旦加上 $e$，高斯消元会把各方程的噪声线性混合放大导致解完全崩坏，问题在几何上瞬间变成 $\Lambda_q(A^\top)$ 上的 **BDD 问题**。
 
 **超小参数 Toy LWE 加解密手动演算（$n=2, q=17, m=3$）**：
@@ -301,8 +301,8 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
   $$ v = r^\top b + \lfloor q/2 \rfloor \cdot \mu \bmod 17 = (12 + 13) + 8 \cdot 1 = 33 \equiv 16 \pmod{17} $$
 - **解密（Alice）**：计算 $v - u^\top s \bmod 17 = 16 - (7\times 4 + 3\times 10) = -42 \equiv 9 \pmod{17}$。理论展开恰好是 $r^\top e + 8\mu = (1+0) + 8 = 9$。因为 $9$ 靠近 $8$（距离 $1 < 17/4 = 4.25$）而远离 $0$，准确恢复出 $\mu = 1$！
 
-3. **舍入容错学习问题（LWR, Learning With Rounding）**：
-   用**确定性的模数缩放舍入**替代显式噪声采样：$b_i = \left\lfloor \frac{p}{q} (\langle a_i, s \rangle \bmod q) \right\rceil \pmod p$（$p < q$）。省去了物理噪声采样器——例如 NIST 第 3 轮备选方案 Saber 即基于 MLWR（Module Learning With Rounding，模舍入容错学习）。当 $q/p$ 足够大时，LWR 可归约到 LWE。
+3. **舍入容错学习问题**<span style="color:red">（LWR，Learning With Rounding）</span>：
+   用**确定性的模数缩放舍入**替代显式噪声采样：$b_i = \left\lfloor \frac{p}{q} (\langle a_i, s \rangle \bmod q) \right\rceil \pmod p$（$p < q$）。省去了物理噪声采样器——例如 NIST 第 3 轮备选方案 Saber 即基于 MLWR<span style="color:red">（Module Learning With Rounding，模舍入容错学习）</span>。当 $q/p$ 足够大时，LWR 可归约到 LWE。
 
 > **↩ 检查点回跳**：[[#^q-2-6-2|2.6-2]]
 
@@ -321,11 +321,11 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
 ### 2.4 噪声分布选型与平滑参数 ★★
 
 1. **连续高斯与离散高斯 $D_{\Lambda, \sigma, c}$**：
-   离散高斯给每个格点 $x \in \Lambda$ 赋概率正比于 $\exp(-\pi \|x-c\|_2^2 / \sigma^2)$。其关键理论指标是 Micciancio-Regev 定义的**平滑参数（Smoothing Parameter）$\eta_\epsilon(\mathcal{L})$**：当 $\sigma \ge \eta_\epsilon(\mathcal{L})$ 时，连续高斯模基本域 $\mathcal{P}(B)$ 折叠后的分布与均匀分布统计距离 $\le \epsilon$，也就是**噪声宽度彻底抹平了格点的离散颗粒感**（FALCON 高斯采样与理论证明高度依赖它）。但离散高斯在硬件上需要高精度指数计算或 CDT（Cumulative Distribution Table，累积分布表）查表，实现复杂且极易漏泄时间侧信道。
-2. **中心二项分布（Centered Binomial Distribution，CBD / $\beta_\eta$）——PQC 工程首选**：
+   离散高斯给每个格点 $x \in \Lambda$ 赋概率正比于 $\exp(-\pi \|x-c\|_2^2 / \sigma^2)$。其关键理论指标是 Micciancio-Regev 定义的**平滑参数（Smoothing Parameter）$\eta_\epsilon(\mathcal{L})$**：当 $\sigma \ge \eta_\epsilon(\mathcal{L})$ 时，连续高斯模基本域 $\mathcal{P}(B)$ 折叠后的分布与均匀分布统计距离 $\le \epsilon$，也就是**噪声宽度彻底抹平了格点的离散颗粒感**（FALCON 高斯采样与理论证明高度依赖它）。但离散高斯在硬件上需要高精度指数计算或 CDT<span style="color:red">（Cumulative Distribution Table，累积分布表）</span>查表，实现复杂且极易漏泄时间侧信道。
+2. **中心二项分布（<span style="color:red">Centered Binomial Distribution，</span>CBD / $\beta_\eta$）——PQC 工程首选**：
    从随机比特串抽 $2\eta$ 个比特 $(a_1,\dots,a_\eta, b_1,\dots,b_\eta)$，输出 $x = \sum_{i=1}^\eta (a_i - b_i) \in [-\eta, \eta]$，方差为 $\eta/2$。ML-KEM 用它替代离散高斯：只需几次位计数与减法，天然恒定时间执行、无浮点运算。
 3. **三元分布与稀疏私钥——FHE 常用选型**：
-   FHE 中的私钥 $s$ 常取三元系数 $\{-1, 0, 1\}$，甚至是**固定汉明重量 $h$ 的稀疏三元分布**（如 $N=65536$ 中只有 $h=192$ 个非零 $\pm 1$）。原因很现实：在 FHE 解密与 KeySwitch 中，噪声经常乘以私钥范数 $\|s\|_1$；稀疏私钥把 $\|s\|_1$ 从 $2N/3$ 压到 $h$，能大幅减小噪声膨胀和自举门槛——但代价是 $h$ 过小时会招致针对稀疏密钥的 Meet-in-the-Middle（中途相遇攻击）/ Dual（对偶）组合攻击。
+   FHE 中的私钥 $s$ 常取三元系数 $\{-1, 0, 1\}$，甚至是**固定汉明重量 $h$ 的稀疏三元分布**（如 $N=65536$ 中只有 $h=192$ 个非零 $\pm 1$）。原因很现实：在 FHE 解密与 KeySwitch 中，噪声经常乘以私钥范数 $\|s\|_1$；稀疏私钥把 $\|s\|_1$ 从 $2N/3$ 压到 $h$，能大幅减小噪声膨胀和自举门槛——但代价是 $h$ 过小时会招致针对稀疏密钥的 Meet-in-the-Middle<span style="color:red">（中途相遇攻击）</span>/ Dual<span style="color:red">（对偶）</span>组合攻击。
 
 > **↩ 检查点回跳**：[[#^q-2-6-4|2.6-4]]
 
@@ -337,8 +337,8 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
 | LWE / Search-Decision 等价性 | Regev '05、FIPS 203（K-PKE 原型） |
 | LWR（确定性舍入） | Banerjee et al. '12、Saber（NIST Round 3 备选） |
 | 平滑参数 $\eta_\epsilon(\mathcal{L})$ & $D_{\Lambda,\sigma}$ | GPV '08、FALCON（Fast Fourier Sampling） |
-| 中心二项分布 $\beta_\eta$ | FIPS 203 中的 ML-KEM `SamplePolyCBD`（中心二项分布多项式采样）、NewHope |
-| 稀疏三元私钥 $h$ | HEAAN（Homomorphic Encryption for Arithmetic of Approximate Numbers，近似算术同态加密库）/ CKKS '17/'18、FHE 标准安全性讨论 |
+| 中心二项分布 $\beta_\eta$ | FIPS 203 中的 ML-KEM `SamplePolyCBD`<span style="color:red">（中心二项分布多项式采样）</span>、NewHope |
+| 稀疏三元私钥 $h$ | HEAAN<span style="color:red">（Homomorphic Encryption for Arithmetic of Approximate Numbers，近似算术同态加密库）</span>/ CKKS '17/'18、FHE 标准安全性讨论 |
 
 ### 2.6 检查点
 
@@ -388,7 +388,7 @@ $$ R = \frac{\mathbb{Z}[X]}{(X^N + 1)}, \qquad R_q = \frac{\mathbb{Z}_q[X]}{(X^N
 
 **四大工程红利**：
 1. **零代价降次**：由于 $X^N \equiv -1$，任何高次项只需把下标减 $N$ 并取相反数，完全无需通用多项式除法；
-2. **硬件完美对齐**：$N=2^k$ 天然适配 Radix-2（基 2）Cooley-Tukey / Gentleman-Sande 蝶形 NTT 硬件；
+2. **硬件完美对齐**：$N=2^k$ 天然适配 Radix-2<span style="color:red">（基 2）</span>Cooley-Tukey / Gentleman-Sande 蝶形 NTT 硬件；
 3. **满槽位分裂**：当 $q \equiv 1 \pmod{2N}$ 时，$R_q$ 彻底裂解为 $N$ 个独立的 $\mathbb{Z}_q$（SIMD 并行）；
 4. **最规整的几何**：在复数嵌入下，2 次幂分圆环对应的格正交比例最均匀，没有任何额外的奇异扩张系数。
 
@@ -473,7 +473,7 @@ $$ \text{Rot}(a) = \begin{bmatrix} a_0 & -a_3 & -a_2 & -a_1 \\ a_1 & a_0 & -a_3 
 
 ## 4. 快速多项式运算与工程数学底座（NTT、CRT 与 RNS）
 
-> 无论是 PQC 还是 FHE 的高速软件/硬件实现，底层骨架几乎全部建立在中国剩余定理（Chinese Remainder Theorem，CRT）在不同环上的两次拆分之上：**多项式层面的 CRT 就是 NTT，大整数模数层面的 CRT 就是 RNS**。
+> 无论是 PQC 还是 FHE 的高速软件/硬件实现，底层骨架几乎全部建立在中国剩余定理<span style="color:red">（Chinese Remainder Theorem，CRT）</span>在不同环上的两次拆分之上：**多项式层面的 CRT 就是 NTT，大整数模数层面的 CRT 就是 RNS**。
 
 ### 4.1 多项式域的 CRT = 数论变换（NTT）★★★
 
@@ -498,7 +498,7 @@ $$ \hat{f}_j = \sum_{i=0}^{N-1} (f_i \psi^i) \omega^{ij} \bmod q, \qquad h_i = N
 - **直接乘法对照**：$f(X)g(X) \equiv X + 15X^2 + 9X^3 \pmod{X^4+1, 17}$。
 - **Step 1（NTT 求值）**：$\hat{f} = [f(2), f(8), f(15), f(9)] \bmod 17 = [12, 6, 7, 13]$；$\hat{g} = [14, 0, 15, 13]$。
 - **Step 2（逐点乘）**：$\hat{h} = [12\times 14,\; 6\times 0,\; 7\times 15,\; 13\times 13] \bmod 17 = [15, 0, 3, 16]$。
-- **Step 3（INTT，Inverse Number Theoretic Transform，逆数论变换）还原**：代入 $\omega^{-1}=13, \omega^{-2}=16, \omega^{-3}=4$：
+- **Step 3（INTT<span style="color:red">，Inverse Number Theoretic Transform，逆数论变换</span>）还原**：代入 $\omega^{-1}=13, \omega^{-2}=16, \omega^{-3}=4$：
   - $h_0 = 13 \cdot 1 \cdot (15+0+3+16) \equiv 0$
   - $h_1 = 13 \cdot 9 \cdot (15 + 0 + 3\cdot 16 + 16\cdot 4) \equiv 13 \cdot 9 \cdot 8 \equiv 1$
   - $h_2 = 13 \cdot 13 \cdot (15 + 0 + 3\cdot 1 + 16\cdot 16) \equiv 16 \cdot 2 \equiv 15$
@@ -512,31 +512,31 @@ $$ \hat{f}_j = \sum_{i=0}^{N-1} (f_i \psi^i) \omega^{ij} \bmod q, \qquad h_i = N
 
 $$ X^{256} + 1 \;\equiv\; \prod_{i=0}^{127} \left( X^2 - \zeta^{2\text{BitRev}_7(i) + 1} \right) \pmod{3329} $$
 
-> **读标准时的坑**：注意 `+1` 在指数上（表示奇数次幂），$\text{BitRev}_7(i)$ 是 7 比特索引 $i$ 的二进制位反转（Bit Reversal）。7 层 NTT 后，多项式变成 128 对系数 $(\hat{f}[2i], \hat{f}[2i+1])$（即一次多项式 $\hat{f}[2i] + \hat{f}[2i+1]X$）；NTT 域乘法 `MultiplyNTTs` 必须调用 128 次 `BaseCaseMultiply`$(a_0, a_1, b_0, b_1, \gamma_i)$（其中 $\gamma_i = \zeta^{2\text{BitRev}_7(i)+1}$）：
+> **读标准时的坑**：注意 `+1` 在指数上（表示奇数次幂），$\text{BitRev}_7(i)$ 是 7 比特索引 $i$ 的二进制位反转<span style="color:red">（Bit Reversal）</span>。7 层 NTT 后，多项式变成 128 对系数 $(\hat{f}[2i], \hat{f}[2i+1])$（即一次多项式 $\hat{f}[2i] + \hat{f}[2i+1]X$）；NTT 域乘法 `MultiplyNTTs` 必须调用 128 次 `BaseCaseMultiply`$(a_0, a_1, b_0, b_1, \gamma_i)$（其中 $\gamma_i = \zeta^{2\text{BitRev}_7(i)+1}$）：
 > $$ c_0 = (a_0 b_0 + a_1 b_1 \gamma_i) \bmod q, \qquad c_1 = (a_0 b_1 + a_1 b_0) \bmod q $$
 
 > **↩ 检查点回跳**：[[#^q-4-5-1|4.5-1]]
 
 #### 3. 工程技巧：CT（DIT）+ GS（DIF）混搭消除位反转
 软件与硬件加速器通常绝不单独跑位反转重排（Bit-reversal Permutation），而是配对使用两种蝶形核：
-- **前向 NTT 用 Cooley-Tukey（CT，即 DIT：Decimation-In-Time，按时间抽取）**：输入自然序 $\to$ 输出位反转序；蝶形为 $(u + \omega v,\; u - \omega v)$。
+- **前向 NTT 用 Cooley-Tukey**<span style="color:red">（CT，即 DIT：Decimation-In-Time，按时间抽取）</span>：输入自然序 $\to$ 输出位反转序；蝶形为 $(u + \omega v,\; u - \omega v)$。
 - **NTT 域点乘**：两多项式下标全处于位反转序，直接对应位置相乘即可！
-- **逆向 INTT 用 Gentleman-Sande（GS，即 DIF：Decimation-In-Frequency，按频率抽取）**：接收位反转序 $\to$ 直接吐出自然序；蝶形为 $(u + v,\; (u - v)\omega^{-1})$。
+- **逆向 INTT 用 Gentleman-Sande**<span style="color:red">（GS，即 DIF：Decimation-In-Frequency，按频率抽取）</span>：接收位反转序 $\to$ 直接吐出自然序；蝶形为 $(u + v,\; (u - v)\omega^{-1})$。
 
 > **↩ 检查点回跳**：[[#^q-4-5-2|4.5-2]]
 
 ### 4.2 系数模数域的 CRT = 余数系统（RNS）★★★
 
-**直觉**：PQC 的模数 $q$ 只有 12–23 bit，机器字长轻松装下；但 FHE 论文动辄使用 **200–2000 bit** 的超大模数 $Q$ 来支撑深乘法与噪声空间。在硬件里直接算 1500-bit 整数模乘慢到不可接受，因此主流全同态软件库——如 SEAL（Simple Encrypted Arithmetic Library，微软开源同态加密库）与 OpenFHE（Open-Source Fully Homomorphic Encryption，开源全同态加密库）——以及硬件加速器全部采用 **RNS 变体**。
+**直觉**：PQC 的模数 $q$ 只有 12–23 bit，机器字长轻松装下；但 FHE 论文动辄使用 **200–2000 bit** 的超大模数 $Q$ 来支撑深乘法与噪声空间。在硬件里直接算 1500-bit 整数模乘慢到不可接受，因此主流全同态软件库——如 SEAL<span style="color:red">（Simple Encrypted Arithmetic Library，微软开源同态加密库）</span>与 OpenFHE<span style="color:red">（Open-Source Fully Homomorphic Encryption，开源全同态加密库）</span>——以及硬件加速器全部采用 **RNS 变体**。
 
-1. **RNS 表示与 Double-CRT（双重中国剩余定理表示，即系数 RNS + 多项式 NTT）**：
+1. **RNS 表示与 Double-CRT**<span style="color:red">（双重中国剩余定理表示，即系数 RNS + 多项式 NTT）</span>：
    挑选 $L+1$ 个两两互素且都满足 $q_i \equiv 1 \pmod{2N}$ 的 30–60 bit 素数，令 $Q = \prod_{i=0}^{L} q_i$。由整数 CRT：
    $$ \mathbb{Z}_Q \;\cong\; \mathbb{Z}_{q_0} \times \mathbb{Z}_{q_1} \times \dots \times \mathbb{Z}_{q_L} $$
    一条大模数多项式被切成 $(L+1)$ 条互不干扰的小模数多项式（称为 **Limb / 通道**）。加法、乘法、甚至 NTT 都在每个通道 $i$ 内部完全独立并行完成！
 2. **核心瓶颈：快速基转换（Fast Base Conversion, `ModUp` / `ModDown`）**：
    遇到 Rescaling 或密钥切换扩展模数时，必须把已知在基 $\mathcal{B} = \{q_0, \dots, q_l\}$ 下的余数 $(x_0, \dots, x_l)$ 转换到另一组目标基 $\mathcal{C} = \{p_0, \dots, p_{k-1}\}$。令 $\hat{q}_i = Q / q_i$，精确 CRT 重构为：
    $$ x = \left( \sum_{i=0}^{l} [x_i \cdot \hat{q}_i^{-1}]_{q_i} \cdot \hat{q}_i \right) - v \cdot Q \qquad (v \in \{0, \dots, l\}) $$
-   为避免计算大整数确定溢出商 $v$，**FastBConv（Fast Base Conversion，快速基转换）** 直接在目标基 $p_j$ 下丢弃 $-vQ$ 近似计算，或在 BEHZ（Bajard-Eynard-Hasan-Zucca，全 RNS 同态基转换算法）/ HPS（Halevi-Polyakov-Shoup，改进型 RNS 基转换算法）算法中利用冗余素数高效消去 $v$：
+   为避免计算大整数确定溢出商 $v$，**FastBConv**<span style="color:red">（Fast Base Conversion，快速基转换）</span>直接在目标基 $p_j$ 下丢弃 $-vQ$ 近似计算，或在 BEHZ<span style="color:red">（Bajard-Eynard-Hasan-Zucca，全 RNS 同态基转换算法）</span>/ HPS<span style="color:red">（Halevi-Polyakov-Shoup，改进型 RNS 基转换算法）</span>算法中利用冗余素数高效消去 $v$：
    $$ \text{FastBConv}_{\mathcal{B}\to\mathcal{C}}(x)_j = \left( \sum_{i=0}^{l} [x_i \cdot \hat{q}_i^{-1}]_{q_i} \cdot (\hat{q}_i \bmod p_j) \right) \bmod p_j $$
    **在 FHE 加速器中，`ModUp`（扩展基）和 `ModDown`（除以 $P$ 缩基）里的 FastBConv 是仅次于 NTT 的第二大算力与片上互连热点**。
 
@@ -546,8 +546,8 @@ $$ X^{256} + 1 \;\equiv\; \prod_{i=0}^{127} \left( X^2 - \zeta^{2\text{BitRev}_7
 
 硬件电路极度排斥整数除法指令（`/` 或 `%` 面积大、延迟几十周期），格密码芯片全靠**常数乘 + 移位**替代除法：
 
-1. **Barrett 约简（Barrett Reduction，巴雷特模约简）**：预先离线算好 $\mu = \lfloor 2^k / q \rfloor$，计算 $z \bmod q$ 时用 $z - \lfloor (z \cdot \mu) \gg k \rfloor \cdot q$ 再做至多 1–2 次减 $q$ 修正，全程零除法。
-2. **Montgomery 约简（Montgomery Reduction，蒙哥马利模约简）**：把操作数转入 Montgomery 域 $\tilde{x} = x R \bmod q$（$R = 2^w$），利用加 $q$ 的倍数将低 $w$ 比特清零再直接右移舍弃，非常适合流水线模乘器——NTT 旋转因子通常提前转成 Montgomery 形式存进 SRAM（Static Random-Access Memory，静态随机存取存储器）。
+1. **Barrett 约简**<span style="color:red">（Barrett Reduction，巴雷特模约简）</span>：预先离线算好 $\mu = \lfloor 2^k / q \rfloor$，计算 $z \bmod q$ 时用 $z - \lfloor (z \cdot \mu) \gg k \rfloor \cdot q$ 再做至多 1–2 次减 $q$ 修正，全程零除法。
+2. **Montgomery 约简**<span style="color:red">（Montgomery Reduction，蒙哥马利模约简）</span>：把操作数转入 Montgomery 域 $\tilde{x} = x R \bmod q$（$R = 2^w$），利用加 $q$ 的倍数将低 $w$ 比特清零再直接右移舍弃，非常适合流水线模乘器——NTT 旋转因子通常提前转成 Montgomery 形式存进 SRAM<span style="color:red">（Static Random-Access Memory，静态随机存取存储器）</span>。
 3. **ML-KEM `Compress_d` 如何避开 `/ q`？**
    标准公式 $\text{Compress}_d(x) = \lfloor (2^d / q) \cdot x \rceil \bmod 2^d$ 表面上有除以 $q = 3329$。实际硬件/C 参考实现用高精度的定点数常数乘移位替代除法：把 $(x \cdot 2^d + \lfloor q/2 \rfloor) / q$ 改写为 $((x \ll d) + 1664) \cdot M \gg k$（如取足够宽的常数 $M \approx 2^k / 3329$），最后只需按位 `& ((1 << d) - 1)` 即可！
 
@@ -585,13 +585,13 @@ $$ X^{256} + 1 \;\equiv\; \prod_{i=0}^{127} \left( X^2 - \zeta^{2\text{BitRev}_7
 
 ## 5. 通向 PQC 文献——密钥封装与数字签名的数学范式
 
-> 2024 年 8 月 NIST 正式发布了首批后量子密码标准：**FIPS 203（ML-KEM）** 与 **FIPS 204（ML-DSA）**，随后推进基于 NTRU 格的 **FALCON**，对应标准代号为 **FN-DSA（Fast Fourier Transform over NTRU-Lattice-Based Digital Signature Algorithm，基于 NTRU 格快速傅里叶变换的数字签名算法）**。这一章帮你彻底看懂三大标准背后的全部数学细节。
+> 2024 年 8 月 NIST 正式发布了首批后量子密码标准：**FIPS 203（ML-KEM）** 与 **FIPS 204（ML-DSA）**，随后推进基于 NTRU 格的 **FALCON**，对应标准代号为 **FN-DSA**<span style="color:red">（Fast Fourier Transform over NTRU-Lattice-Based Digital Signature Algorithm，基于 NTRU 格快速傅里叶变换的数字签名算法）</span>。这一章帮你彻底看懂三大标准背后的全部数学细节。
 
 ### 5.1 KEM 与传统密钥交换（DH / RSA）的差异 ★
 
 - **RSA 密钥传输**：Bob 生成随机密钥 $K$ 用 Alice 的长期 RSA 公钥加密发过去；缺点是若长期私钥未来泄露，历史抓包密文全部被破（**无前向安全性**）。
-- **Diffie-Hellman（DH，迪菲-赫尔曼密钥交换）/ ECDH（Elliptic Curve Diffie-Hellman，椭圆曲线迪菲-赫尔曼密钥交换）**：双方互发公钥算共享密钥，在量子计算下被 Shor 击穿。
-- **KEM（Key Encapsulation Mechanism，密钥封装机制）**：由 `KeyGen() → (ek, dk)`、`Encaps(ek) → (K, c)`、`Decaps(dk, c) → K'` 组成——其中 `KeyGen`（Key Generation，密钥生成）、`Encaps`（Encapsulation，封装）、`Decaps`（Decapsulation，解封装）为三大接口，`ek`（Encapsulation Key，封装公钥）与 `dk`（Decapsulation Key，解封装私钥）分别为加解密密钥。Alice 发来封装公钥 `ek`；Bob **内部生成随机熵并通过哈希直接派生出共享密钥 $K$**，把随机熵封装成密文 `c` 发回。若每次会话现场生成临时 `ek`——即 Ephemeral KEM（临时密钥封装机制）——同时获得抗量子性与前向安全性。
+- **Diffie-Hellman**<span style="color:red">（DH，迪菲-赫尔曼密钥交换）</span>/ **ECDH**<span style="color:red">（Elliptic Curve Diffie-Hellman，椭圆曲线迪菲-赫尔曼密钥交换）</span>：双方互发公钥算共享密钥，在量子计算下被 Shor 击穿。
+- **KEM**<span style="color:red">（Key Encapsulation Mechanism，密钥封装机制）</span>：由 `KeyGen() → (ek, dk)`、`Encaps(ek) → (K, c)`、`Decaps(dk, c) → K'` 组成——其中 `KeyGen`<span style="color:red">（Key Generation，密钥生成）</span>、`Encaps`<span style="color:red">（Encapsulation，封装）</span>、`Decaps`<span style="color:red">（Decapsulation，解封装）</span>为三大接口，`ek`<span style="color:red">（Encapsulation Key，封装公钥）</span>与 `dk`<span style="color:red">（Decapsulation Key，解封装私钥）</span>分别为加解密密钥。Alice 发来封装公钥 `ek`；Bob **内部生成随机熵并通过哈希直接派生出共享密钥 $K$**，把随机熵封装成密文 `c` 发回。若每次会话现场生成临时 `ek`——即 Ephemeral KEM<span style="color:red">（临时密钥封装机制）</span>——同时获得抗量子性与前向安全性。
 
 > **↩ 检查点回跳**：[[#^q-5-6-1|5.6-1]]
 
@@ -616,11 +616,11 @@ w &= v' - \mathbf{s}^\top \mathbf{u}' \\
 \end{aligned}
 $$
 
-**解密正确性条件与 DFR**：对 $w$ 做 $\text{Compress}_1(w)$ 实质上以 $q/4$ 为界判断接近 $0$ 还是 $q/2$。只要 $\|\text{noise}\|_\infty < q/4$（约 $832$），解密必对。当模块秩 $k$ 从 $2 \to 3 \to 4$ 增大时，内积项 $\mathbf{e}^\top\mathbf{y}$ 与 $\mathbf{s}^\top\mathbf{e}_1$ 累加次数增多，**总噪声方差增大**。为了把**解密失败率（Decryption Failure Rate，DFR）**死死压在 $2^{-139}$ 以下，标准在提高 $k$ 时同步收紧了 $\eta_1$ 并加大了压缩保留位数 $(d_u, d_v)$：
+**解密正确性条件与 DFR**：对 $w$ 做 $\text{Compress}_1(w)$ 实质上以 $q/4$ 为界判断接近 $0$ 还是 $q/2$。只要 $\|\text{noise}\|_\infty < q/4$（约 $832$），解密必对。当模块秩 $k$ 从 $2 \to 3 \to 4$ 增大时，内积项 $\mathbf{e}^\top\mathbf{y}$ 与 $\mathbf{s}^\top\mathbf{e}_1$ 累加次数增多，**总噪声方差增大**。为了把**解密失败率**<span style="color:red">（Decryption Failure Rate，DFR）</span>死死压在 $2^{-139}$ 以下，标准在提高 $k$ 时同步收紧了 $\eta_1$ 并加大了压缩保留位数 $(d_u, d_v)$：
 
 | 参数集 | 安全等级 | $k$ | $\eta_1$ | $\eta_2$ | $d_u$ | $d_v$ | DFR（约） |
 |---|---|---|---|---|---|---|---|
-| **ML-KEM-512** | NIST Level 1 (AES-128：Advanced Encryption Standard，高级加密标准 128 位) | $2$ | $3$ | $2$ | $10$ | $4$ | $2^{-139}$ |
+| **ML-KEM-512** | NIST Level 1 (AES-128<span style="color:red">：Advanced Encryption Standard，高级加密标准 128 位</span>) | $2$ | $3$ | $2$ | $10$ | $4$ | $2^{-139}$ |
 | **ML-KEM-768** | NIST Level 3 (AES-192) | $3$ | $2$ | $2$ | $10$ | $4$ | $2^{-164}$ |
 | **ML-KEM-1024** | NIST Level 5 (AES-256) | $4$ | $2$ | $2$ | $11$ | $5$ | $2^{-174}$ |
 
@@ -628,9 +628,9 @@ $$
 
 ### 5.3 SampleNTT 的 XOF 拒绝采样与 Fujisaki-Okamoto（FO）变换 ★★★
 
-1. **`SampleNTT` 的 XOF（Extendable-Output Function，可扩展输出函数）拒绝采样机制**：
-   `SHAKE128`（Secure Hash Algorithm KECCAK-128，基于 Keccak 的 128 位可扩展输出函数）吸收 34 字节 $(\rho \| j \| i)$ 后持续挤出字节流，每次取 **3 字节**拆成两个 12-bit 整数 $d_1, d_2 \in [0, 4095]$。因为 $q = 3329 < 4096$，若直接取 `% 3329` 会导致 $[0, 766]$ 出现概率是其余数的两倍！因此采用**拒绝采样（Rejection Sampling）**：仅当 $d_k < 3329$ 时采纳为系数，$\ge 3329$ 时直接丢弃继续读取，直到填满 256 个绝对均匀的系数（接收率 $\approx 81.3\%$）。
-2. **为什么 K-PKE 严禁单独使用？FO 变换如何将其升级为 IND-CCA2（Indistinguishability under Adaptive Chosen-Ciphertext Attack，自适应选择密文攻击下的不可区分性）？**
+1. **`SampleNTT` 的 XOF<span style="color:red">（Extendable-Output Function，可扩展输出函数）</span>拒绝采样机制**：
+   `SHAKE128`<span style="color:red">（Secure Hash Algorithm KECCAK-128，基于 Keccak 的 128 位可扩展输出函数）</span>吸收 34 字节 $(\rho \| j \| i)$ 后持续挤出字节流，每次取 **3 字节**拆成两个 12-bit 整数 $d_1, d_2 \in [0, 4095]$。因为 $q = 3329 < 4096$，若直接取 `% 3329` 会导致 $[0, 766]$ 出现概率是其余数的两倍！因此采用**拒绝采样（Rejection Sampling）**：仅当 $d_k < 3329$ 时采纳为系数，$\ge 3329$ 时直接丢弃继续读取，直到填满 256 个绝对均匀的系数（接收率 $\approx 81.3\%$）。
+2. **为什么 K-PKE 严禁单独使用？FO 变换如何将其升级为 IND-CCA2<span style="color:red">（Indistinguishability under Adaptive Chosen-Ciphertext Attack，自适应选择密文攻击下的不可区分性）</span>？**
    - **K-PKE 仅满足 IND-CPA**：攻击者截获密文后故意在 $v$ 上微调一小步，通过观察接收方是否解密出错（解密失败预言机），可在数千次查询内逐比特推导出私钥 $\mathbf{s}$！
    - **FO 变换的两大核心操作**：
      1. **确定性重加密检验**：`Encaps` 对随机消息 $m$ 算 $(K, r) = G(m \| H(\text{ek}))$，用 $r$ 确定性运行 `K-PKE.Encrypt(ek, m, r)`；在 `Decaps` 中，Alice 解出 $m'$ 后重新算出 $(K', r')$ 并在**本地重跑一次 `c' = K-PKE.Encrypt(ek, m', r')`**，严格比对 $c' \stackrel{?}{=} c$。只要密文被改过 1 bit，$c' \neq c$ 立刻暴露。
@@ -646,9 +646,9 @@ $$
    - **流程**：公钥 $\mathbf{t} = \mathbf{A}\mathbf{s}_1 + \mathbf{s}_2$。签名者先生成掩码 $\mathbf{y} \in [-\gamma_1+1, \gamma_1]$，算承诺高位 $\mathbf{w}_1$ 与消息一起哈希得稀疏挑战 $c$，输出响应 $\mathbf{z} = \mathbf{y} + c\mathbf{s}_1$。验证者检查 $\|\mathbf{z}\|_\infty$ 足够小且 $\mathbf{A}\mathbf{z} - c\mathbf{t} = \mathbf{A}\mathbf{y} - c\mathbf{s}_2$ 的高位能还原 $\mathbf{w}_1$。
    - **Abort（拒绝采样）的核心作用**：若直接发出 $\mathbf{z} = \mathbf{y} + c\mathbf{s}_1$，其分布中心会偏移到 $c\mathbf{s}_1$，收集足够多签名求平均就会直接泄露 $\mathbf{s}_1$！因此规定：**只保留严格落在安全内部盒 $[-\gamma_1+\beta, \gamma_1-\beta]$（$\beta = \max\|c\mathbf{s}_1\|_\infty$）内的 $\mathbf{z}$**；一旦越界立即 **Abort（丢弃重抽 $\mathbf{y}$）**。落在该内部盒里的 $\mathbf{z}$ 呈绝对均匀分布，完全抹除了 $\mathbf{s}_1$ 的任何信息！
    - **公钥压缩**：利用 `Power2Round` 只公开 $\mathbf{t}$ 的高位，低位进位偏差用少量提示比特 `MakeHint`/`UseHint` 补偿。
-2. **路线二：Hash-and-Sign（先哈希再签名）/ GPV 陷门框架（FALCON / FN-DSA）**
+2. **路线二：Hash-and-Sign<span style="color:red">（先哈希再签名）</span>/ GPV 陷门框架（FALCON / FN-DSA）**
    - **原理**：把消息哈希到目标向量 $t = H(m \| r)$，找短向量 $(s_1, s_2)$ 满足 NTRU 验证方程 $s_1 + s_2 h \equiv t \pmod q$。只有公钥坏基 $h = g f^{-1} \bmod q$ 的人解不动随机 CVP；签名者手里握有 NTRU 短好基 $\begin{bmatrix} g & -f \\ G & -F \end{bmatrix}$（满足 $fG - gF = q$）。
-   - **为什么不用 Babai 取整而用 Fast Fourier Sampling（快速傅里叶采样）？** 确定性取整出来的误差落在倾斜平行多面体内，会泄漏好基矩阵的形状；FALCON 采用 **GPV 框架**，在复频域做二叉树递归的**球对称离散高斯采样**，使签名分布只取决于格点集合本身、彻底隐藏了好基形状。代价是极度依赖 64-bit 浮点运算，硬件/抗侧信道实现难度远高于纯整数的 ML-DSA。
+   - **为什么不用 Babai 取整而用 Fast Fourier Sampling<span style="color:red">（快速傅里叶采样）</span>？** 确定性取整出来的误差落在倾斜平行多面体内，会泄漏好基矩阵的形状；FALCON 采用 **GPV 框架**，在复频域做二叉树递归的**球对称离散高斯采样**，使签名分布只取决于格点集合本身、彻底隐藏了好基形状。代价是极度依赖 64-bit 浮点运算，硬件/抗侧信道实现难度远高于纯整数的 ML-DSA。
 
 > **↩ 检查点回跳**：[[#^q-5-6-4|5.6-4]]
 
@@ -705,10 +705,10 @@ $$ \langle \mathbf{ct}, (1, s) \rangle = c_0 + c_1 s \equiv \text{Encoded}(m) + 
 
 **目标**：把用旧私钥 $s_{\text{old}}$（例如 $s^2$，或旋转自同构后的 $\sigma_k(s)$）加密的项 $d_2 \cdot s_{\text{old}}$，转换回标准私钥 $s$ 下的二元密文 $(c'_0, c'_1)$，使 3 元密文缩回 2 元！
 
-- **为什么不能直接公布评估密钥（Evaluation Key）$P_{\text{evk}} = (-a s + e + s^2,\; a)$？** 因为密文系数 $d_2 \in R_Q$ 近似均匀随机、幅度高达 $Q$；直接算 $d_2 \cdot P_{\text{evk}}$ 会把小噪声 $e$ 放大 $d_2 \sim Q$ 倍，密文当场报废！
+- **为什么不能直接公布评估密钥<span style="color:red">（Evaluation Key）</span>$P_{\text{evk}} = (-a s + e + s^2,\; a)$？** 因为密文系数 $d_2 \in R_Q$ 近似均匀随机、幅度高达 $Q$；直接算 $d_2 \cdot P_{\text{evk}}$ 会把小噪声 $e$ 放大 $d_2 \sim Q$ 倍，密文当场报废！
 - **解法 A：Gadget 分解（Digit Decomposition）**：
   把大系数 $d_2$ 按小进制基 $B$ 拆成 $l = \lceil \log_B Q \rceil$ 个小系数多项式切片：$d_2 = \sum_{j=0}^{l-1} d_2^{(j)} B^j$（$\|d_2^{(j)}\|_\infty < B$），并对应提供一组按 $B^j$ 缩放的评估密钥 $\text{evk}_j = (-a_j s + e_j + B^j s_{\text{old}},\; a_j) \pmod Q$。做内积 $\sum_{j=0}^{l-1} d_2^{(j)} \cdot \text{evk}_j$ 后，新引入噪声仅为 $\sum d_2^{(j)} e_j \approx l \cdot B \cdot \sigma_e \ll Q$！
-- **解法 B：RNS-Gadget（`dnum`）与混合密钥切换（Hybrid Key Switching，简称 Hybrid KS，现代顶会标配）**：
+- **解法 B：RNS-Gadget（`dnum`）与混合密钥切换（Hybrid Key Switching，<span style="color:red">简称 Hybrid KS，</span>现代顶会标配）**：
   在 RNS 下（$Q = \prod_{i=0}^{L} q_i$），不能做常规二进制切片（会破坏 RNS 独立性），于是把 $L+1$ 个素数划分成 **`dnum`（Digit Number）** 个大块（每块积为 $Q_j$），用 CRT 基分解切片。为进一步把噪声压到极致，**Hybrid KS** 引入一组**辅助模数 $P = \prod_{r=0}^{k-1} p_r$**（尺度 $P \approx Q_j$）：
   1. 评估密钥预先放大 $P$ 倍存放在大模数 $P \cdot Q$ 下：$\text{evk}_j = (-a_j s + e_j + P \cdot [\hat{Q}_j^{-1}]_{Q_j}\hat{Q}_j s_{\text{old}},\; a_j) \pmod{PQ}$；
   2. 在线用 `ModUp` 把每个切片从基 $Q_j$ 扩展到全基 $P \cdot Q$（并转入 NTT 域）；
@@ -739,14 +739,14 @@ $$ c'_0 + c'_1 s = \frac{\text{Encoded}(m)}{q_l} + \underbrace{\frac{e}{q_l} + \
 
 ### 6.4 工具 3：自举（Bootstrapping）——打破乘深上限的魔法 ★★★
 
-**Gentry 的核心思想（2009）**：若服务器无法直接解密密文清零噪声，那就公开一份加密了旧私钥的自举密钥（Bootstrapping Key）$\text{bk} = \text{Enc}(s)$，让服务器**在密文状态下同态执行一遍解密电路 $\text{Dec}(\text{bk}, \mathbf{ct})$**！运行完毕后，得到的新密文加密着同一份明文，但噪声被重置、模数也回到了满血高位！
+**Gentry 的核心思想（2009）**：若服务器无法直接解密密文清零噪声，那就公开一份加密了旧私钥的自举密钥<span style="color:red">（Bootstrapping Key）</span>$\text{bk} = \text{Enc}(s)$，让服务器**在密文状态下同态执行一遍解密电路 $\text{Dec}(\text{bk}, \mathbf{ct})$**！运行完毕后，得到的新密文加密着同一份明文，但噪声被重置、模数也回到了满血高位！
 
 **CKKS Bootstrapping 四步核心流程（FHE 系统/硬件顶会第一大算力目标）**：
 CKKS 解密本来就是线性内积 $c_0 + c_1 s \pmod{q_0}$，唯独 $\bmod\; q_0$ 不是多项式加乘运算！于是分四步解决：
-1. **`ModRaise`（Modulus Raising，模提升）**：把仅剩模 $q_0$ 的底层密文系数硬解释成满血大模数 $Q_L$ 下的数，代价是内部变成 $m + q_0 \cdot I(X)$（多出整数倍溢出项 $q_0 I(X)$）。
-2. **`CoeffToSlot`（Coefficients to Slots，系数转槽位）**：通过加密的旋转-乘加线性变换（对应傅里叶矩阵乘法），把多项式系数搬进并行复数槽位，使第 $j$ 个槽独立持有 $m_j + q_0 I_j$。
-3. **`EvalMod`（Evaluate Modulo，同态模约简）**：因为周期函数 $x \bmod q_0$ 在 $x$ 靠近 $q_0$ 整数倍附近可用正弦函数 $\frac{q_0}{2\pi} \sin\left(\frac{2\pi x}{q_0}\right)$ 高度逼近，于是用高阶**切比雪夫多项式（Chebyshev）+ 倍角公式 + Paterson-Stockmeyer 算法**在密文上同态求值，从而抹掉 $q_0 I_j$ 溢出项！
-4. **`SlotToCoeff`（Slots to Coefficients，槽位转系数）**：逆线性变换把洗干净的明文搬回多项式系数域，恢复可继续深层乘法计算的密文。
+1. **`ModRaise`**<span style="color:red">（Modulus Raising，模提升）</span>：把仅剩模 $q_0$ 的底层密文系数硬解释成满血大模数 $Q_L$ 下的数，代价是内部变成 $m + q_0 \cdot I(X)$（多出整数倍溢出项 $q_0 I(X)$）。
+2. **`CoeffToSlot`**<span style="color:red">（Coefficients to Slots，系数转槽位）</span>：通过加密的旋转-乘加线性变换（对应傅里叶矩阵乘法），把多项式系数搬进并行复数槽位，使第 $j$ 个槽独立持有 $m_j + q_0 I_j$。
+3. **`EvalMod`**<span style="color:red">（Evaluate Modulo，同态模约简）</span>：因为周期函数 $x \bmod q_0$ 在 $x$ 靠近 $q_0$ 整数倍附近可用正弦函数 $\frac{q_0}{2\pi} \sin\left(\frac{2\pi x}{q_0}\right)$ 高度逼近，于是用高阶**切比雪夫多项式（Chebyshev）+ 倍角公式 + Paterson-Stockmeyer 算法**在密文上同态求值，从而抹掉 $q_0 I_j$ 溢出项！
+4. **`SlotToCoeff`**<span style="color:red">（Slots to Coefficients，槽位转系数）</span>：逆线性变换把洗干净的明文搬回多项式系数域，恢复可继续深层乘法计算的密文。
 
 > **↩ 检查点回跳**：[[#^q-6-9-3|6.9-3]]
 
@@ -754,10 +754,10 @@ CKKS 解密本来就是线性内积 $c_0 + c_1 s \pmod{q_0}$，唯独 $\bmod\; q
 
 | 方案 | 明文空间与编码位置 | 解密核心等式（mod $Q$） | 乘法后维度与噪声管理机制 | 典型应用 |
 |---|---|---|---|---|
-| **BGV** | 整数环 $R_t$；**LSB（Least Significant Bit，最低有效位）编码**（明文放低位，噪声乘 $t$） | $c_0 + c_1 s \equiv m + t e \pmod Q$ | Relin（Relinearization，重线性化）+ **ModSwitch**（除以 $q_l$ 并对齐 $q_l^{-1} \bmod t$ 降噪） | 精确整数算术、低乘深大吞吐 SIMD |
-| **BFV** | 整数环 $R_t$；**MSB（Most Significant Bit，最高有效位）编码**（明文放高位 $\Delta = \lfloor Q/t \rfloor$） | $c_0 + c_1 s \equiv \Delta m + e \pmod Q$ | 张量积后在 $\mathbb{Z}$ 上精确乘以 $t/Q$ 舍入（RNS 用 BEHZ/HPS）+ Relin | 精确整数计算（无需逐层追踪明文缩放） |
+| **BGV** | 整数环 $R_t$；**LSB<span style="color:red">（Least Significant Bit，最低有效位）</span>编码**（明文放低位，噪声乘 $t$） | $c_0 + c_1 s \equiv m + t e \pmod Q$ | Relin<span style="color:red">（Relinearization，重线性化）</span>+ **ModSwitch**（除以 $q_l$ 并对齐 $q_l^{-1} \bmod t$ 降噪） | 精确整数算术、低乘深大吞吐 SIMD |
+| **BFV** | 整数环 $R_t$；**MSB<span style="color:red">（Most Significant Bit，最高有效位）</span>编码**（明文放高位 $\Delta = \lfloor Q/t \rfloor$） | $c_0 + c_1 s \equiv \Delta m + e \pmod Q$ | 张量积后在 $\mathbb{Z}$ 上精确乘以 $t/Q$ 舍入（RNS 用 BEHZ/HPS）+ Relin | 精确整数计算（无需逐层追踪明文缩放） |
 | **CKKS** | 复向量 $\mathbb{C}^{N/2}$；**近似算术**（噪声融合进低有效位） | $c_0 + c_1 s \equiv \Delta m + e \pmod Q$ | Relin + **Rescaling**（除以 $q_l \approx \Delta$ 恢复尺度与压噪声） | **隐私 AI 推理/训练**、浮点统计与信号处理 |
-| **TFHE** | 小整数 / 1~数比特；**MSB 或放进单项式指数** | $b - \langle a, s \rangle = \Delta m + e \pmod q$ | **每次门操作后立刻跑一次廉价 PBS（Programmable Bootstrapping，可编程自举）**，无有限乘深概念 | 布尔电路如 MUX（Multiplexer，多路选择器）/ XOR（Exclusive OR，异或逻辑门）与**非线性激活如 ReLU（Rectified Linear Unit，修正线性单元）/ 查表** |
+| **TFHE** | 小整数 / 1~数比特；**MSB 或放进单项式指数** | $b - \langle a, s \rangle = \Delta m + e \pmod q$ | **每次门操作后立刻跑一次廉价 PBS**<span style="color:red">（Programmable Bootstrapping，可编程自举）</span>，无有限乘深概念 | 布尔电路如 MUX<span style="color:red">（Multiplexer，多路选择器）</span>/ XOR<span style="color:red">（Exclusive OR，异或逻辑门）</span>与**非线性激活如 ReLU<span style="color:red">（Rectified Linear Unit，修正线性单元）</span>/ 查表** |
 
 ### 6.6 CKKS 深入机制：典范打包与伽罗瓦槽位旋转 ★★★
 
@@ -766,7 +766,7 @@ CKKS 解密本来就是线性内积 $c_0 + c_1 s \pmod{q_0}$，唯独 $\bmod\; q
    靠分圆环的**伽罗瓦自同构（Galois Automorphism）**：群 $\mathbb{Z}_{2N}^* \cong \mathbb{Z}_2 \times \mathbb{Z}_{N/2}$ 由 $5$（槽位循环移位）和 $-1$（复共轭）生成。对密文 $(c_0, c_1)$ 作用映射 $\sigma_k: X \mapsto X^{5^k} \bmod (X^N+1)$：
    $$ \sigma_k(c_0) + \sigma_k(c_1) \cdot \sigma_k(s) \equiv \sigma_k(\Delta m + e) \pmod Q $$
    系数层面上只是**下标重排 + 偶奇符号翻转**（几乎零算术代价！），但在复数槽位视角下，密文里的向量刚好循环左移了 $k$ 位！
-   - **关键代价**：移位后的密文对应的私钥变成了 $\sigma_k(s)$，因此旋转的最后一步必须调用一次 **KeySwitch**——加载旋转密钥（Rotation Key，$\text{rk}_k$）——把它切回原私钥 $s$！
+   - **关键代价**：移位后的密文对应的私钥变成了 $\sigma_k(s)$，因此旋转的最后一步必须调用一次 **KeySwitch**——加载旋转密钥（<span style="color:red">Rotation Key，</span>$\text{rk}_k$）——把它切回原私钥 $s$！
 
 > **读 FHE 硬件论文时的醍醐灌顶**：为什么 CraterLake、ARK、Sharp 这些顶级 FHE 加速器论文 80% 的篇幅都在折腾 **KeySwitch 和片上旋转密钥缓存**？因为**不仅每一次密文乘法要调 KeySwitch，每一次槽位旋转也要调一次完整的 KeySwitch**（在 `CoeffToSlot` 和神经网络卷积里旋转次数动辄成百上千次）！
 
@@ -779,15 +779,15 @@ TFHE 放弃了高阶多项式逼近，利用“把数据藏在 $X$ 的指数上�
 1. **三类密文协同工作**：
    - **LWE 密文** $(a_1, \dots, a_n, b) \in \mathbb{Z}_q^{n+1}$：轻量级标量密文，放待刷新的单个比特或小整数；
    - **RLWE 密文** $(a(X), b(X)) \in R_Q^2$：把查找表多项式 $T(X) = \sum t_j X^j$ 编进多项式系数；
-   - **RGSW（Ring Gentry-Sahai-Waters，环 GSW 同态加密）密文**：用 Gadget 分解把私钥比特 $s_i \in \{0, 1\}$ 加密成 $2l \times 2$ 的多项式矩阵，作为自举密钥 $\text{BK}_i = \text{RGSW}(s_i)$。
-2. **外积 $\boxdot$ 与密文受控选择器 $\text{CMux}$（Controlled Multiplexer）**：
+   - **RGSW<span style="color:red">（Ring Gentry-Sahai-Waters，环 GSW 同态加密）</span>密文**：用 Gadget 分解把私钥比特 $s_i \in \{0, 1\}$ 加密成 $2l \times 2$ 的多项式矩阵，作为自举密钥 $\text{BK}_i = \text{RGSW}(s_i)$。
+2. **外积 $\boxdot$ 与密文受控选择器** $\text{CMux}$<span style="color:red">（Controlled Multiplexer）</span>：
    定义 **RLWE $\boxdot$ RGSW $\to$ RLWE** 外积运算，据此构造密文三元运算符：
    $$ \text{CMux}(C_{\text{sel}}, d_0, d_1) = d_0 + C_{\text{sel}} \boxdot (d_1 - d_0) $$
    当 $C_{\text{sel}} = \text{RGSW}(1)$ 时输出 $d_1$，为 $\text{RGSW}(0)$ 时输出 $d_0$。
 3. **盲旋转（Blind Rotation）实现可编程自举（PBS）**：
-   先将输入 LWE 密文模缩放到 $2N$，使 $\tilde{b} - \sum_{i=1}^n \tilde{a}_i s_i \approx \tilde{\mu} + \tilde{e} \in \mathbb{Z}_{2N}$。初始化累加器（Accumulator）$\text{ACC} = X^{-\tilde{b}} \cdot T(X)$（其中 $T(X)$ 编码了任意非线性函数如 ReLU 或比较表），随后对 $i = 1, \dots, n$ 循环执行：
+   先将输入 LWE 密文模缩放到 $2N$，使 $\tilde{b} - \sum_{i=1}^n \tilde{a}_i s_i \approx \tilde{\mu} + \tilde{e} \in \mathbb{Z}_{2N}$。初始化累加器<span style="color:red">（Accumulator）</span>$\text{ACC} = X^{-\tilde{b}} \cdot T(X)$（其中 $T(X)$ 编码了任意非线性函数如 ReLU 或比较表），随后对 $i = 1, \dots, n$ 循环执行：
    $$ \text{ACC} \leftarrow \text{CMux}\big(\text{BK}_i,\; X^{\tilde{a}_i} \cdot \text{ACC},\; \text{ACC}\big) \qquad (\text{密文下乘以 } X^{\tilde{a}_i s_i}!) $$
-   循环结束时，$\text{ACC}$ 内部多项式总旋转量为 $X^{-\tilde{b} + \sum \tilde{a}_i s_i} \approx X^{-(\tilde{\mu}+\tilde{e})}$。其**常数项系数**恰巧就是查找表值 $T_{\tilde{\mu}+\tilde{e}}$！随后用 `SampleExtract`（Sample Extraction，样本系数抽取）抽出常数项变回 LWE 密文，再用 `KeySwitch` 压回小维度 $n$——**一次操作同时完成“噪声清零（自举）”与“任意非线性查找表计算”**！
+   循环结束时，$\text{ACC}$ 内部多项式总旋转量为 $X^{-\tilde{b} + \sum \tilde{a}_i s_i} \approx X^{-(\tilde{\mu}+\tilde{e})}$。其**常数项系数**恰巧就是查找表值 $T_{\tilde{\mu}+\tilde{e}}$！随后用 `SampleExtract`<span style="color:red">（Sample Extraction，样本系数抽取）</span>抽出常数项变回 LWE 密文，再用 `KeySwitch` 压回小维度 $n$——**一次操作同时完成“噪声清零（自举）”与“任意非线性查找表计算”**！
 
 > **↩ 检查点回跳**：[[#^q-6-9-5|6.9-5]]
 
@@ -797,8 +797,8 @@ TFHE 放弃了高阶多项式逼近，利用“把数据藏在 $X$ 的指数上�
 |---|---|
 | RNS-Gadget / Hybrid KS（`dnum`, $P$） | Han & Ki '20、OpenFHE、F1 / CraterLake / ARK |
 | ModSwitch / Rescaling 与 Level 链 | BGV '12、BFV '12、CKKS '17 |
-| CKKS Bootstrapping 四步（`EvalMod`） | Cheon et al. EUROCRYPT（Annual International Conference on the Theory and Applications of Cryptographic Techniques，欧洲密码学年会）'18、Bossuat et al. '21 |
-| 伽罗瓦自同构槽位旋转 $\sigma_k$ | CKKS '17、FHE CNN（Convolutional Neural Network，卷积神经网络）/ Transformer 隐私推理论文 |
+| CKKS Bootstrapping 四步（`EvalMod`） | Cheon et al. EUROCRYPT<span style="color:red">（Annual International Conference on the Theory and Applications of Cryptographic Techniques，欧洲密码学年会）</span>'18、Bossuat et al. '21 |
+| 伽罗瓦自同构槽位旋转 $\sigma_k$ | CKKS '17、FHE CNN<span style="color:red">（Convolutional Neural Network，卷积神经网络）</span>/ Transformer 隐私推理论文 |
 | 外积 $\boxdot$、CMux 与 Blind Rotation (PBS) | Chillotti et al. (TFHE '20)、Strix / Matcha 硬件论文 |
 
 ### 6.9 检查点
@@ -820,7 +820,7 @@ TFHE 放弃了高阶多项式逼近，利用“把数据藏在 $X$ 的指数上�
   >
   > **[[#6.6 CKKS 深入机制：典范打包与伽罗瓦槽位旋转 ★★★|🔘 原文：6.6]]**
 - TFHE 为什么号称“可编程自举（PBS）”，它是如何同时完成噪声清零和非线性函数（如 ReLU）计算的？ ^q-6-9-5
-  > **答**：TFHE 将 LWE 密文缩放映射进环 $R_Q$ 上多项式 $X$ 的指数位置，利用自举密钥 $\text{BK}_i = \text{RGSW}(s_i)$ 控制 CMux 门把预先装有非线性查找表 $T(X)$ 的累加器盲旋转到 $X^{-(\tilde{\mu}+\tilde{e})}$；环的模 $2N$ 幂次周期自然吸收取模溢出，抽出常数项系数 $T_{\tilde{\mu}+\tilde{e}}$ 就同时完成了去噪刷新和 LUT（Look-Up Table，查找表）查表。
+  > **答**：TFHE 将 LWE 密文缩放映射进环 $R_Q$ 上多项式 $X$ 的指数位置，利用自举密钥 $\text{BK}_i = \text{RGSW}(s_i)$ 控制 CMux 门把预先装有非线性查找表 $T(X)$ 的累加器盲旋转到 $X^{-(\tilde{\mu}+\tilde{e})}$；环的模 $2N$ 幂次周期自然吸收取模溢出，抽出常数项系数 $T_{\tilde{\mu}+\tilde{e}}$ 就同时完成了去噪刷新和 LUT<span style="color:red">（Look-Up Table，查找表）</span>查表。
   >
   > **[[#6.7 TFHE 深入机制：外积、CMux 与盲旋转（PBS）★★★|🔘 原文：6.7]]**
 
@@ -841,7 +841,7 @@ TFHE 放弃了高阶多项式逼近，利用“把数据藏在 $X$ 的指数上�
 7. 什么是理想格？RLWE 和 MLWE 在底层格结构与安全调参粒度上有什么区别？
 8. 什么是 2 次幂分圆环 $R_q = \mathbb{Z}_q[X]/(X^N+1)$ 上的“负包裹卷积”？
 9. 什么是 Double-CRT 表示？两个 CRT 分别作用在什么代数结构上？
-10. Leveled FHE（分级全同态加密）与 Pure FHE（纯全同态加密）的唯一分界线是什么？
+10. Leveled FHE<span style="color:red">（分级全同态加密）</span>与 Pure FHE<span style="color:red">（纯全同态加密）</span>的唯一分界线是什么？
 
 ### 7.2 第二档：推导与机制（10 题）
 
@@ -862,7 +862,7 @@ TFHE 放弃了高阶多项式逼近，利用“把数据藏在 $X$ 的指数上�
 22. 在 FHE 的 RNS 快速基转换（FastBConv）中，忽略溢出商 $v \cdot Q$ 为什么能在 `ModUp`/`ModDown` 流程中被容忍？
 23. 在硬件上实现 ML-KEM 的 `Compress_d(x)` 为什么绝不能直接实例化整数除法器？通常怎么改写？
 24. 在 Hybrid Key Switching 中，增大 `dnum` 对片上算力、片外访存带宽以及可用乘法深度 $L$ 分别有什么影响？
-25. 为什么 FHE 加速器论文（如 CraterLake、ARK）不仅重视乘法，还把 **旋转密钥 `rk` 的片外 HBM（High Bandwidth Memory，高带宽内存）带宽**视为头号瓶颈？
+25. 为什么 FHE 加速器论文（如 CraterLake、ARK）不仅重视乘法，还把 **旋转密钥 `rk` 的片外 HBM<span style="color:red">（High Bandwidth Memory，高带宽内存）</span>带宽**视为头号瓶颈？
 26. 比较 CKKS Bootstrapping 的 `EvalMod` 与 TFHE 的 PBS（Blind Rotation）：为什么一个需要高阶切比雪夫多项式逼近 $\sin$，另一个却能直接算任意查找表？
 27. 如果一篇 FHE 硬件论文给出参数 $\log N=16, \log Q=1200, \log P=355, \text{dnum}=3$，请估算单条满层密文和单个 KeySwitch 密钥分别占多少 MB？
 28. 有人说“ML-KEM 已经过 Lattice Estimator 证明在 128-bit 下不可攻破，所以直接删掉 FO 变换里的重加密步骤还能省一半耗时”，这个观点哪里致命？
@@ -924,7 +924,7 @@ TFHE 放弃了高阶多项式逼近，利用“把数据藏在 $X$ 的指数上�
 12. **"CKKS 是精确加密，解密出来必须和明文一字不差"**——不是。CKKS 是**近似同态加密**，刻意把微小噪声融合在明文的最低有效位中以换取极高的浮点/复数向量计算效率。
 13. **"FHE 槽位旋转要做全多项式乘法，代价和密文乘一样贵"**——前半句错、后半句对。自同构 $\sigma_k$ 本身几乎免费，但旋转后为了切回原私钥必须调一次完整 KeySwitch，所以和乘法里的 Relin 一样昂贵！
 14. **"TFHE 每次逻辑门都要 Bootstrapping，所以一定比 CKKS 慢得多"**——分场景。做大规模向量矩阵乘（如线性层）CKKS SIMD 碾压 TFHE；但做深度非线性分支、ReLU 或查找表时，TFHE 单次毫秒级 PBS 反而比 CKKS 切比雪夫逼近快得多。
-15. **"FHE 硬件加速器主要是算力不够（计算受限，Compute-bound）"**——恰恰相反。由于 RNS 下每个操作数和旋转密钥（`evk` / `rk`）动辄几十上百 MB，片上 SRAM 放不下，绝大多数 FHE 算子（尤其是 NTT 与 KeySwitch）高度 **访存受限（Memory-bound，卡在 HBM 带宽）**。
+15. **"FHE 硬件加速器主要是算力不够<span style="color:red">（计算受限，Compute-bound）</span>"**——恰恰相反。由于 RNS 下每个操作数和旋转密钥（`evk` / `rk`）动辄几十上百 MB，片上 SRAM 放不下，绝大多数 FHE 算子（尤其是 NTT 与 KeySwitch）高度 **Memory-bound**<span style="color:red">（访存受限，卡在 HBM 带宽）</span>。
 
 ---
 
@@ -988,7 +988,7 @@ TFHE 放弃了高阶多项式逼近，利用“把数据藏在 $X$ 的指数上�
 
 1. ★ **王小云, 刘明洁：《格密码学研究》**（密码学报, 2014）
    - 中文最经典的格密码入门综述，帮你快速把格几何、LWE 与基础概念过一遍。
-2. ★ **Chris Peikert: *A Decade of Lattice Cryptography***（FnT-TCS：Foundations and Trends in Theoretical Computer Science，《理论计算机科学基础与趋势》, 2016）
+2. ★ **Chris Peikert: *A Decade of Lattice Cryptography***（FnT-TCS<span style="color:red">：Foundations and Trends in Theoretical Computer Science，《理论计算机科学基础与趋势》</span>, 2016）
    - 格密码理论“圣经”，重点读第 2–4 章（格、高斯平滑参数、SIS/LWE、RLWE/MLWE 与归约直觉）。
 3. **Martin Albrecht et al.: *On the Concrete Hardness of Learning with Errors***（J. Math. Cryptology, 2015）
    - 理解 Lattice Estimator 到底在算什么、Primal 与 Dual 攻击怎么把 LWE 变成格最短向量问题。
@@ -1004,18 +1004,18 @@ TFHE 放弃了高阶多项式逼近，利用“把数据藏在 $X$ 的指数上�
 
 ### 第三层：FHE 算法演进（FHE 方向必读）
 
-7. ★ **Cheon, Kim, Kim, Song: *Homomorphic Encryption for Arithmetic of Approximate Numbers***（CKKS / HEAAN，ASIACRYPT 2017：International Conference on the Theory and Application of Cryptology and Information Security，亚洲密码学年会）
+7. ★ **Cheon, Kim, Kim, Song: *Homomorphic Encryption for Arithmetic of Approximate Numbers***（CKKS / HEAAN，ASIACRYPT 2017<span style="color:red">：International Conference on the Theory and Application of Cryptology and Information Security，亚洲密码学年会</span>）
    - 必读！重点看典范嵌入编码、Rescaling 与同态误差分析。
 8. ★ **Cheon et al.: *Bootstrapping for Approximate Homomorphic Encryption* (EUROCRYPT 2018)**
    - 重点看 `ModRaise → CoeffToSlot → EvalMod → SlotToCoeff` 完整数学推导。
-9. ★ **Han & Ki: *Better Bootstrapping for Approximate Homomorphic Encryption***（CT-RSA 2020：Cryptographers' Track at the RSA Conference，RSA 大会密码学家专题会）
+9. ★ **Han & Ki: *Better Bootstrapping for Approximate Homomorphic Encryption***（CT-RSA 2020<span style="color:red">：Cryptographers' Track at the RSA Conference，RSA 大会密码学家专题会</span>）
    - 现代 RNS-CKKS 与 **Hybrid Key Switching（`dnum` 与 $P$ 模数）** 的奠基之作，系统/硬件论文全引用它。
 10. **Chillotti et al.: *TFHE: Fast Fully Homomorphic Encryption Over the Torus* (J. Cryptology, 2020)**
     - 理解 LWE / RLWE / RGSW 三形态、外积 $\boxdot$、CMux 与可编程自举 PBS。
 
 ### 第四层：FHE / PQC 硬件与体系结构代表作（系统与芯片加速方向）
 
-11. **F1**（MICRO：IEEE/ACM International Symposium on Microarchitecture，国际微体系结构研讨会 '21） / **CraterLake**（ISCA：International Symposium on Computer Architecture，国际计算机体系结构研讨会 '22） / **BTS**（ISCA '22） / **ARK**（MICRO '22） / **Sharp**（ISCA '23）
+11. **F1**（MICRO<span style="color:red">：IEEE/ACM International Symposium on Microarchitecture，国际微体系结构研讨会</span> '21） / **CraterLake**（ISCA<span style="color:red">：International Symposium on Computer Architecture，国际计算机体系结构研讨会</span> '22） / **BTS**（ISCA '22） / **ARK**（MICRO '22） / **Sharp**（ISCA '23）
     - 重点看它们如何把本文第 4.2 节的 `FastBConv (ModUp/ModDown)`、NTT 阵列、旋转密钥片上复用与 HBM 带宽墙画成硬件架构。
 
 ### 阅读顺序建议
