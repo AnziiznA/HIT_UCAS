@@ -24,15 +24,15 @@ target_papers:
 target_reader: 刚进入 FHE × 计算机体系结构 / AI 编译器 / 系统安全交叉领域，希望读完后能独立读懂顶会论文每一节的研究者
 collection: UCAS
 companion_files:
-  - "[[格密码数学基础与深度入门：通向PQC与FHE文献之路]]"
-  - "[[UniZK 前置知识学习指南]]"
+  - "[[前置知识指南/格密码数学基础与深度入门：通向PQC与FHE文献之路]]"
+  - "[[前置知识指南/UniZK 前置知识学习指南]]"
 ---
 
 # 看懂 FHE 体系结构与加密 AI 论文的前置知识
 
 > [!info] 配套知识库定位
-> - **数学底座**：[[格密码数学基础与深度入门：通向PQC与FHE文献之路|格密码数学基础与深度入门]]（负责格几何、LWE/RLWE、分圆环、NTT 与 CKKS/TFHE 数学原理）
-> - **体系结构姐妹篇**：[[UniZK 前置知识学习指南|UniZK 前置知识学习指南]]（ZKP 硬件加速视角；可对比学习“密码原语 → 硬件映射”方法论）
+> - **数学底座**：[[前置知识指南/格密码数学基础与深度入门：通向PQC与FHE文献之路|格密码数学基础与深度入门]]（负责格几何、LWE/RLWE、分圆环、NTT 与 CKKS/TFHE 数学原理）
+> - **体系结构姐妹篇**：[[前置知识指南/UniZK 前置知识学习指南|UniZK 前置知识学习指南]]（ZKP 硬件加速视角；可对比学习“密码原语 → 硬件映射”方法论）
 > - **本文档目标**：**读完之后，你打开《PhantomFHE》《Orion》《ANT-ACE》《Breaking the Layer Barrier》《Cinnamon》这五篇论文以及经典的 FHE 加速器（F1 / CraterLake / BTS / ARK），从 Abstract 到 Evaluation，每一段都知道它在解决什么系统瓶颈、硬件/编译器做了什么权衡、数字从哪来。**
 
 ---
