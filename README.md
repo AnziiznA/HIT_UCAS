@@ -133,7 +133,7 @@ Obsidian&Zotreo/                      ← 仓库根 = ResearchVault / Obsidian v
 
 ## 论文前置知识学习指南制作规范
 
-完整制作细则见 `skills/paper-prerequisite-guide/SKILL.md`；`精读笔记/UCAS/FHE 计算机体系结构前置知识学习指南.md` 是完成样例。本节只保留 agent 开工前的速查。
+完整制作细则见 `skills/paper-prerequisite-guide/SKILL.md`；`前置知识指南/FHE 计算机体系结构前置知识学习指南.md` 是完成样例。本节只保留 agent 开工前的速查。
 
 ### 固定流程
 
@@ -152,6 +152,7 @@ Obsidian&Zotreo/                      ← 仓库根 = ResearchVault / Obsidian v
 
 ### 关键格式
 
+- 输出路径：所有前置知识指南统一放在 `前置知识指南/<论文简称> 前置知识学习指南.md`，不要再放回 `精读笔记/<collection>/`。
 - Frontmatter：`title`、`aliases`、`subtitle`、`type: study-guide`、`tags`、`created`、`target_paper` 或 `target_papers`、`target_reader`、`collection`、`companion_files`。
 - 全篇所有主要专业缩写与英文简称，首次出现处写成 `ABBR（Full English Name，中文翻译）`，并与术语表保持一致。
 - 检查点问题末尾用 `^q-章-节-题号`；答案 1–2 句；原文按钮用 `[[#标题|🔘 原文：x.y]]`；章节末尾用 `> **↩ 检查点回跳**：[[#^q-...|x.y-题号]]`。
