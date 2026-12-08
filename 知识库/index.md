@@ -13,7 +13,7 @@ last_updated: "2026-11-12"
 
 ## 方法
 
-- [[知识库/统一阵列上的ZKP多核映射|统一阵列上的 ZKP 多核映射]]（developing，单源，evidence_count=1）
+- [[统一阵列上的ZKP多核映射|统一阵列上的 ZKP 多核映射]]（developing，单源，evidence_count=1）
 - [[知识库/编译器感知的HLS异构图表征|编译器感知的 HLS 异构图表征]]（emerging，单源，evidence_count=1）
 
 ## 主题 / 关系 / 争议 / 综合
