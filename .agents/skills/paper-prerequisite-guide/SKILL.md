@@ -345,14 +345,14 @@ companion_files:
 不合法写法，出现即判定不合格：
 
 - 用颜色当重点标记：`<span style="color:#CC878E">这一结论很关键</span>`；
-- 第二种颜色或高亮：`<span style="color:#E0AF68">…</span>`、`==…==`、`<mark>…</mark>`；
+- 第二种颜色或高亮：把 `#CC878E` 换成任何别的色值的 span、`==…==`、`<mark>…</mark>`；
 - 颜色切断括号：`<span style="color:#CC878E">（Learning With Errors</span>，容错学习问题）`；
 - 给整句结论或段落上色，或在非首次出现处反复标色。
 
 自检命令（在指南文件所在目录执行；第一条应只有 `#CC878E` 一个值，第二条应为 `0`）：
 
 ```bash
-grep -ro 'color:[^";]*' . | sed 's/.*color://' | sort | uniq -c
+grep -rhoE 'color:\s*#[0-9A-Fa-f]{6}' . | sed 's/.*color:\s*//' | sort | uniq -c
 grep -rn -- '==\|<mark' . | wc -l
 ```
 
