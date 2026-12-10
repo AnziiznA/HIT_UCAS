@@ -112,7 +112,7 @@ Obsidian&Zotreo/                      ← 仓库根 = ResearchVault / Obsidian v
 
 适用于从已有精读笔记和 Fulltext 维护 Research Knowledge Wiki。它强调：
 
-- 严格使用 `/Volumes/Scholarship/Obsidian/Obsidian&Zotreo/模板/知识库模板` 的 README 和对应页面模板
+- 严格使用 `C:\Users\s4547\Documents\ChatGPT\Obsidian&Zotreo\模板\知识库模板` 的 README 和对应页面模板
 - 区分结构化库字段与原文证据，保留真实 `source_notes`、证据表、边界、缺口和争议
 - “全部论文”任务必须建立逐篇 coverage ledger，不能只生成综合页
 - 精确结论、公式、阈值、机制和引语需要 Fulltext 支持；缺全文时明确标注延后核验
@@ -154,7 +154,8 @@ Obsidian&Zotreo/                      ← 仓库根 = ResearchVault / Obsidian v
 
 - 输出路径：所有前置知识指南统一放在 `前置知识指南/<论文简称> 前置知识学习指南.md`，不要再放回 `精读笔记/<collection>/`。
 - Frontmatter：`title`、`aliases`、`subtitle`、`type: study-guide`、`tags`、`created`、`target_paper` 或 `target_papers`、`target_reader`、`collection`、`companion_files`。
-- 全篇所有主要专业缩写与英文简称，首次出现处写成 `ABBR（Full English Name，中文翻译）`，并与术语表保持一致。
+- 全篇所有主要专业缩写与英文简称，首次出现处写成 `ABBR<span style="color:#CC878E">（Full English Name，中文翻译）</span>`（括号展开部分统一用 `#CC878E` 标色），并与术语表保持一致。
+- 标色是“术语释义专用通道”：全篇只允许 `#CC878E` 一种颜色，不得出现第二种色值、`<mark>`、`==高亮==` 或背景色；颜色不承担强调，强调一律用粗体。四种合法变体——标准形括号在 span 内；术语本身已在括号内时只染括号内部、右括号留在 span 外；span 后紧跟公式或符号时改用全角冒号；方法名与代码符号无通行英文全称时只标中文释义。表格单元格同样适用。细则见 `skills/paper-prerequisite-guide/SKILL.md` §5.1。
 - 检查点问题末尾用 `^q-章-节-题号`；答案 1–2 句；原文按钮用 `[[#标题|🔘 原文：x.y]]`；章节末尾用 `> **↩ 检查点回跳**：[[#^q-...|x.y-题号]]`。
 - 每章 2–4 个检查点；同一知识点对应多个问题时用 ` · ` 连接。
 - 三档自测约为：概念 10 题、论证 10 题、批判与科研视角 8 题；答案要点指回章节。
@@ -170,14 +171,15 @@ Obsidian&Zotreo/                      ← 仓库根 = ResearchVault / Obsidian v
 - 论文每节有对应章节或导读；必懂概念按依赖顺序出现。
 - 数字、公式、图表结论可追溯；玩具参数与论文真实参数分开。
 - 每个检查点有答案、原文链接和回跳；标题与 block ID 全部通过校验。
-- 缩写首次出现有英文全称和中文翻译；术语表译名一致。
+- 缩写首次出现按 `#CC878E` 标色标注英文全称和中文翻译；术语表译名一致。
+- 颜色语义单一：`grep -o 'color:\s*[^";]*'` 只返回 `#CC878E`，且 `==高亮==`、`<mark>` 计数为 0。
 - 不写成论文翻译或领域教科书；准确性优先于速度。
 
 ## 使用建议
 
 - 如果你是把这些 skill 用于 Codex 或类似代理系统，建议保持当前目录结构不变。
-- `zotero-analytical-writer` 使用 `/Volumes/Scholarship/Obsidian/Obsidian&Zotreo/模板/论文精读模板.md`；知识库维护 skill 使用 `/Volumes/Scholarship/Obsidian/Obsidian&Zotreo/模板/知识库模板`。
-- 本仓库的 8 个核心 skill 以仓库级方式安装于 `.agents/skills/`，仅对本仓库生效，不影响其他项目；请勿复制到全局技能目录（`~/.codex/skills`）。
+- `zotero-analytical-writer` 使用 `C:\Users\s4547\Documents\ChatGPT\Obsidian&Zotreo\模板\论文精读模板.md`；知识库维护 skill 使用 `C:\Users\s4547\Documents\ChatGPT\Obsidian&Zotreo\模板\知识库模板`。
+- 本仓库的 8 个核心 skill 以仓库级方式安装于 `.agents/skills/`，仅对本仓库生效，不影响其他项目；请勿复制到全局技能目录（`C:\Users\s4547\.codex\skills`）。
 - `skills/` 为源目录，`.agents/skills/` 为 Codex 实际加载的部署副本；修改 `skills/` 后需同步刷新 `.agents/skills/`。
 
 ## 分支模型
@@ -220,12 +222,10 @@ Obsidian&Zotreo/                      ← 仓库根 = ResearchVault / Obsidian v
 
 本仓库已按本机实际环境改写，路径以仓库根 `paths.md` 为唯一权威：
 
-- ResearchVault / Obsidian vault 根：`/Volumes/Scholarship/Obsidian/Obsidian&Zotreo`
-- Zotero 数据目录：`/Volumes/Scholarship/Zotreo/Zotero数据目录`（程序：`/Applications/Zotero.app`）
-- MinerU：4.2.0，安装于 `/Volumes/Scholarship/Obsidian/.venvs/mineru-4.2.0`，模型缓存为 `~/.mineru/models`
-- Zotero Collections（界面当前可见）：`HIT`、`ICTCAS`、`ICTCAS/付荣亮`
-- Zotero 已删除但数据保留：`HIT/付荣亮`、`ICTCAS/USDY`、`USDY`、`USDY/Error Control Coding`、`USDY/未命名`
-- Python：`/Volumes/Scholarship/Obsidian/.runtime/bin/python3`（3.12）
+- ResearchVault / Obsidian vault 根：`C:\Users\s4547\Documents\ChatGPT\Obsidian&Zotreo`
+- Zotero 数据目录：`C:\Users\s4547\Zotero`（程序：`D:\Zotero\zotero.exe`）
+- MinerU：`D:\MinerU\.venv\Scripts\mineru.exe`（3.4.5，RTX 5080 / CUDA 12.8，`-b pipeline -d cuda`）
+- Zotero Collections：`HIT`、`ICTCAS`、`USDY`
 
 如果在别的机器或仓库环境中使用，先修改 `paths.md` 并检查各 SKILL.md 中的绝对路径，而不是直接依赖硬编码默认值。
 
