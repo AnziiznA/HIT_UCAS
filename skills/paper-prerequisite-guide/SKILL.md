@@ -268,7 +268,7 @@ companion_files:
 - [ ] 每个问题有 `🔘 原文` 链接，且目标标题存在；
 - [ ] 每个原文知识点有 `↩ 检查点回跳`，且目标 block ID 存在；
 - [ ] 全篇所有主要专业缩写与英文简称，首次出现处都按 `ABBR<span style="color:#CC878E">（Full English Name，中文翻译）</span>` 标注规范的英文全称、中文翻译与规定颜色（`#CC878E`）；
-- [ ] 全篇只有 `#CC878E` 一种文字颜色，且全部用于术语释义：没有第二种色值、没有 `<mark>`、`==高亮==`、背景色，也没有把颜色当强调用（见 §5.1）；
+- [ ] Markdown 正文行内 `<span>` 只允许 `#CC878E`（术语释义），阅读批注统一使用 `> [!annotation]- 批注：...` 并由 `.obsidian/snippets/annotation-color.css` 渲染为 `#A4CC74`（禁止在 Markdown 中手写 `<span style="color:#A4CC74">`），且不得出现其他色值、`<mark>`、`==高亮==` 或背景色（见 §5.1、§5.2）；
 - [ ] 自测题有答案要点；
 - [ ] 常见误区和适用边界已写清；
 - [ ] `git diff --check` 无空白错误。
@@ -322,11 +322,11 @@ companion_files:
 
 ### 5.1 术语标色规则（固定色 `#CC878E`）
 
-颜色在本仓库只承担一个语义：**给术语或缩写加释义**。它不是强调手段，也不是排版装饰。
+本仓库仅允许两种语义色且严格分通道使用：**术语释义用 `#CC878E`（行内 `<span>`）**，**阅读批注用 `#A4CC74`（`[!annotation]-` Callout，由 CSS snippet 控制，见 §5.2）**。颜色不是强调手段，也不是排版装饰。
 
 强制约束：
 
-- **单色**：全篇只允许 `#CC878E` 一种文字颜色。不得引入第二种色值，也不得用 `<mark>`、`==高亮==`、背景色、下划线来表达层级。
+- **单色（行内 `<span>`）**：Markdown 正文行内 `<span>` 只允许 `#CC878E` 一种文字颜色，严禁在 Markdown 中手写 `<span style="color:#A4CC74">`。不得引入第二种行内色值，也不得用 `<mark>`、`==高亮==`、背景色、下划线来表达层级。
 - **专用**：彩色 span 只包住紧跟术语的释义括号；正文句子、结论、警告一律不上色。强调用 `**粗体**`，函数名与字段名用行内代码，公式用 `$…$`。
 - **紧跟术语**：彩色 span 必须紧贴被解释的缩写、符号、英文术语或代码标识符，中间不插其他字符。
 - **括号归属**：默认括号在 span 内，写成 `ABBR<span style="color:#CC878E">（Full English Name，中文翻译）</span>`；右括号被切到 span 外属于错误写法。
@@ -345,7 +345,7 @@ companion_files:
 不合法写法，出现即判定不合格：
 
 - 用颜色当重点标记：`<span style="color:#CC878E">这一结论很关键</span>`；
-- 第二种颜色或高亮：把 `#CC878E` 换成任何别的色值的 span、`==…==`、`<mark>…</mark>`；
+- 第二种颜色或高亮：把 `#CC878E` 换成任何别的色值的 span（包括在 Markdown 中手写 `<span style="color:#A4CC74">`）、`==…==`、`<mark>…</mark>`；
 - 颜色切断括号：`<span style="color:#CC878E">（Learning With Errors</span>，容错学习问题）`；
 - 给整句结论或段落上色，或在非首次出现处反复标色。
 
@@ -354,6 +354,34 @@ companion_files:
 ```bash
 grep -rhoE 'color:\s*#[0-9A-Fa-f]{6}' . | sed 's/.*color:\s*//' | sort | uniq -c
 grep -rn -- '==\|<mark' . | wc -l
+```
+
+### 5.2 阅读批注规则（固定色 `#A4CC74`，`[!annotation]` 折叠 Callout）
+
+在阅读学习指南时针对特定段落或列表项补充问答批注，统一采用原位默认折叠的 `[!annotation]` Callout，并通过 Obsidian CSS snippet 固定渲染为 `#A4CC74`（RGB `164, 204, 116`）：
+
+- **写法**：在被提问段落或列表项下方插入 `> [!annotation]- 批注：<问题或主题>`。若位于有序或无序列表项内部，保持与该列表项正文相同的缩进（如 3 空格），且末尾不留多余空行以免打断后续列表编号；批注内的块公式 `$$...$$` 与段落间空行每行均须保留 `>` 前缀。
+- **固定色值与 CSS 实现**：批注颜色固定为 `#A4CC74`（RGB `164, 204, 116`），由 `.obsidian/snippets/annotation-color.css` 统一控制（并在 `.obsidian/appearance.json` 的 `enabledCssSnippets` 中启用 `annotation-color`）：
+  ```css
+  .callout[data-callout="annotation"] {
+    --callout-color: 164, 204, 116;
+    --callout-icon: lucide-pencil;
+  }
+
+  .callout[data-callout="annotation"] .callout-title,
+  .callout[data-callout="annotation"] .callout-content {
+    color: #A4CC74;
+  }
+  ```
+- **强制约束**：
+  - 严禁在 Markdown 中手写 `<span style="color:#A4CC74">` 或其他行内色值给批注上色；
+  - 严禁把 `[!annotation]` 当普通提示或强调框滥用（一般说明请用 `[!note]` / `[!tip]`，重点强调请用粗体）；
+  - 阅读批注默认保持折叠（`[!annotation]-`），避免打断主线阅读流。
+
+自检命令（核对 CSS 片段色值固定为 `164, 204, 116` 与 `#A4CC74`）：
+
+```bash
+grep -nE '164, 204, 116|#A4CC74' .obsidian/snippets/annotation-color.css
 ```
 
 ## 6. 常见失败模式
@@ -368,7 +396,7 @@ grep -rn -- '==\|<mark' . | wc -l
 | 检查点没有答案 | 无法自测 | 每个问题写 1–2 句答案 |
 | 只有单向链接 | 阅读跳转断裂 | 问题→原文、原文→问题都要有 |
 | 术语无中文名 | 初学者卡住 | 首次出现用 `#CC878E` 标注英文全称与中文名，并进术语表 |
-| 标色越界 | 读者分不清颜色含义，复跑结果不一致 | 只用 `#CC878E` 标释义，强调改用粗体，见 §5.1 |
+| 标色越界 | 读者分不清颜色含义，复跑结果不一致 | 行内只用 `#CC878E` 标释义，批注统一用 `[!annotation]-`（CSS 渲染 `#A4CC74`），强调改用粗体，见 §5.1–5.2 |
 
 ## 7. Agent 执行协议
 
@@ -407,9 +435,7 @@ grep -rn -- '==\|<mark' . | wc -l
 
 ## 9. 校准样例：UniZK 指南
 
-如果当前仓库包含 `前置知识指南/UniZK 前置知识学习指南.md`，把它作为完成后的校准样例；如果当前是空白模板分支、没有该文件，就按本说明的结构执行，不要凭记忆复现其内容。
-
-一个合格样例应体现以下结构：
+`前置知识指南/UniZK 前置知识学习指南.md` 是完成后的校准样例，不是要逐字复制的模板。它体现了以下结构：
 
 - 开头有五句话版本、三条阅读路线、知识依赖图；
 - 知识章节按“数学 → NTT → 算术电路/PLONK → FRI/Merkle → Poseidon → 硬件”排序；
