@@ -39,8 +39,8 @@ companion_files:
 
 如果你现在只有五分钟，记住下面五句话，它们就是整篇论文的骨架：
 
-1. **ZKP 的证明生成很慢**，所以大家想用专用硬件加速它。
-2. 老一代协议（Groth16，基于椭圆曲线）只有两个大核：NTT 和 MSM，所以老加速器（PipeZK）就给这两个核各做一个专用模块。
+1. **ZKP<span style="color:#CC878E">（Zero-Knowledge Proof，零知识证明）</span> 的证明生成很慢**，所以大家想用专用硬件加速它。
+2. 老一代协议（Groth16，基于椭圆曲线）只有两个大核：NTT<span style="color:#CC878E">（Number Theoretic Transform，数论变换）</span> 和 MSM<span style="color:#CC878E">（Multi-Scalar Multiplication，多标量乘法）</span>，所以老加速器（PipeZK）就给这两个核各做一个专用模块。
 3. 新一代协议（Plonky2、Starky，基于哈希）**核变多了**：NTT、Poseidon 哈希、Merkle 树、各种多项式逐元素运算，每个都占 10%–65%，没有绝对主角。
 4. 如果每个核都做专用模块，面积大、利用率低、协议一升级就过时。UniZK 的选择是：**只做一套通用硬件（模运算脉动阵列），靠"映射"把每种核都塞进去**。
 5. 映射的难点在于：NTT 的蝶形跨步、Poseidon 的 12 元素状态和不规则轮、Merkle 的树形依赖、多项式前缀积的串行链——这些不规则性必须用有限的邻居连线和一点额外链路实现。论文第 5 节就是四套映射方案。
@@ -166,8 +166,8 @@ $$ \text{challenge} = H(\text{transcript}) $$
 
 **轴一：证明大小**
 
-- **SNARK**（Succinct Non-interactive ARgument of Knowledge）：proof 很短（几百字节到几百 KB），验证很快。
-- **STARK**（Scalable Transparent ARgument of Knowledge）：proof 较大（几十 KB 到几 MB），不需要可信设置（transparent）。
+- **SNARK**<span style="color:#CC878E">（Succinct Non-interactive ARgument of Knowledge，简洁非交互式知识论证）</span>：proof 很短（几百字节到几百 KB），验证很快。
+- **STARK**<span style="color:#CC878E">（Scalable Transparent ARgument of Knowledge，可扩展透明知识论证）</span>：proof 较大（几十 KB 到几 MB），不需要可信设置（transparent）。
 
 **轴二：密码学底座**
 
@@ -196,11 +196,11 @@ $$ \text{challenge} = H(\text{transcript}) $$
 ① Arithmetization（算术化）
    把"我要证明的命题"变成一个算术电路 / 约束系统
         ↓
-② PIOP（Polynomial Interactive Oracle Proof）
+② PIOP<span style="color:#CC878E">（Polynomial Interactive Oracle Proof，多项式交互式预言机证明）</span>
    证明者用自己的秘密 witness 和验证者的随机数，
    把约束系统变成一组多项式方程
         ↓
-③ PCS（Polynomial Commitment Scheme）
+③ PCS<span style="color:#CC878E">（Polynomial Commitment Scheme，多项式承诺方案）</span>
    证明者对这些多项式做"承诺"（commitment）并发给验证者，
    之后还能被抽查
 ```
@@ -209,7 +209,7 @@ $$ \text{challenge} = H(\text{transcript}) $$
 
 - **Arithmetization**：论文说它"不依赖证明者的秘密输入，可以完全离线做"，所以 **UniZK 不加速它**，评估时也把它排除在外（2.3 节、6 节都强调了这一点）。
 - **PIOP**：Plonk 就属于这一层。论文 5.4 节的"商多项式""复制约束"都发生在这里。
-- **PCS**：FRI 属于这一层。论文 2.2 节右侧那张图（Figure 1 右）讲的就是 FRI。
+- **PCS**：FRI<span style="color:#CC878E">（Fast Reed–Solomon IOP of Proximity，快速里德-所罗门交互式邻近性证明）</span> 属于这一层。论文 2.2 节右侧那张图（Figure 1 右）讲的就是 FRI。
 
 > **读论文时的第一个坑**：论文的加速比是"证明生成（Plonk + FRI）"的加速比，不含 Arithmetization。看到 97× 时要知道分母是什么。
 
@@ -713,7 +713,7 @@ $$ A_k = E_k + \omega^k O_k,\qquad A_{k+N/2} = E_k - \omega^k O_k $$
 
 **论文的具体数字**（5.1 节）：
 
-- 每个 VSA 的行/列有 12 个 PE。
+- 每个 VSA<span style="color:#CC878E">（Vector Systolic Array，向量脉动阵列）</span> 的行/列有 12 个 PE<span style="color:#CC878E">（Processing Element，处理单元）</span>。
 - 一行 12 个 PE 如果当一条流水线，只能做 $n=2^{11}=2048$ 的 NTT，但每个 PE 要存 $2^{11}$ 个元素的旋转因子和缓冲，**寄存器不够**。
 - 所以**把一行拆成两条 6-PE 的流水线**，每条做 $n=2^5=32$ 的 NTT。每个 PE 只需存 32 个 64-bit 元素。
 - 两条流水线分别处理两个分解维度，中间用 transpose buffer 连接。这样**全局 scratchpad 的带宽需求减半**（论文原话："reduces the bandwidth requirement on the global scratchpad by 2×"）。
@@ -989,7 +989,7 @@ Table 1 的 "Polynomial" 一列不是单一操作，而是**一族逐元素运�
 
 ### 5.2 两条路线：KZG vs FRI ★★
 
-| | KZG（Kate–Zaverucha–Goldberg） | FRI（Fast Reed–Solomon IOP of Proximity） |
+| | KZG<span style="color:#CC878E">（Kate–Zaverucha–Goldberg，KZG 多项式承诺）</span> | FRI（Fast Reed–Solomon IOP of Proximity） |
 |---|---|---|
 | 数学基础 | 椭圆曲线配对（pairing） | 哈希 + Merkle 树 |
 | 可信设置 | **需要**（需要 SRS） | 不需要（transparent） |

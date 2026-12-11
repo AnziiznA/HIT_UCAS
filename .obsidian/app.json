@@ -2,5 +2,6 @@
   "promptDelete": false,
   "attachmentFolderPath": "Asset",
   "newFileLocation": "current",
-  "alwaysUpdateLinks": true
+  "alwaysUpdateLinks": true,
+  "focusNewTab": false
 }

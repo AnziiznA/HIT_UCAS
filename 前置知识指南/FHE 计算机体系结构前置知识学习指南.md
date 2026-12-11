@@ -43,11 +43,11 @@ companion_files:
 
 如果你现在只有五分钟，记住下面五句话，它们就是整个 **FHE × 体系结构与加密 AI** 方向的骨架：
 
-1. **FHE 在 CPU 上慢 $10^4\sim 10^6$ 倍，根源不是算力不够，而是“内存墙”**：一次格密码加密把几字节明文膨胀成十几到几十 MB 的多项式张量，辅助密钥（Evaluation Key）更是动辄数百 MB 到数 GB；计算时数据刚进片上就被置换或消耗，**片外带宽（DRAM/HBM）被瞬间打满**。
-2. **所有算子都能拆解为四大底层微内核**：大点数数论变换（**NTT/iNTT**）、RNS 基转换（**BConv**，本质是矩阵乘）、密文槽旋转（**Automorphism**，导致不规则访存与片上 Bank Conflict）、逐元素模运算（**Elem-wise**）；而周期性刷新噪声的**自举（Bootstrapping）**会把这四类操作连环触发几十次。
-3. **软件/GPU 加速靠“减少显存往返”与“自动化映射”**：**PhantomFHE** 用 CUDA Kernel Fusion 把多个小算子融成单次读写，榨干 NVIDIA GPU 的 Shared Memory 与显存带宽；**Orion** 与 **ANT-ACE** 用编译器把 PyTorch/ONNX 网络自动打包成 CKKS 槽向量、安排旋转路径并调度自举，替代极易出错的手工密码工程。
-4. **纯 FHE 处理大模型时，单芯片（Monolithic）ASIC 撞上了“光罩极限与容量墙”**：早期加速器（F1、CraterLake、BTS、ARK）靠塞进 256–512 MB 片上 SRAM 硬扛内存墙，但加密 BERT/ResNet-50 需要数十 GB 工作集；**Cinnamon** 改用多颗高性价比小芯片做 **Scale-Out 横向扩展**，以多级并行拆分替代巨型单芯片，把性能美元比（`Perf/$`）提升数倍。
-5. **纯 FHE 算非线性层太贵时，“CKKS + MPC 混合推理”切走另一半代价**：**Breaking the Layer Barrier (BLB)** 用 CKKS 算线性层、用多方安全计算（MPC）算 Softmax/GeLU/LayerNorm，并用 CKKS 的原生 Rescaling 打破逐层截断壁垒，将通信瓶颈压缩一个数量级以上。
+1. **FHE<span style="color:#CC878E">（Fully Homomorphic Encryption，全同态加密）</span> 在 CPU 上慢 $10^4\sim 10^6$ 倍，根源不是算力不够，而是“内存墙”**：一次格密码加密把几字节明文膨胀成十几到几十 MB 的多项式张量，辅助密钥<span style="color:#CC878E">（Evaluation Key，评估密钥，EvK）</span>更是动辄数百 MB 到数 GB；计算时数据刚进片上就被置换或消耗，**片外带宽（DRAM/HBM）被瞬间打满**。
+2. **所有算子都能拆解为四大底层微内核**：大点数数论变换 **NTT/iNTT**<span style="color:#CC878E">（Number Theoretic Transform / Inverse NTT，数论变换/逆数论变换）</span>、RNS 基转换 **BConv**<span style="color:#CC878E">（Base Conversion，基转换）</span>（本质是矩阵乘）、密文槽旋转 **Automorphism**<span style="color:#CC878E">（Automorphism，自同构）</span>（导致不规则访存与片上 Bank Conflict）、逐元素模运算 **Elem-wise**<span style="color:#CC878E">（Element-wise，逐元素）</span>；而周期性刷新噪声的**自举**<span style="color:#CC878E">（Bootstrapping，自举）</span>会把这四类操作连环触发几十次。
+3. **软件/GPU<span style="color:#CC878E">（Graphics Processing Unit，图形处理器）</span> 加速靠“减少显存往返”与“自动化映射”**：**PhantomFHE** 用 CUDA<span style="color:#CC878E">（Compute Unified Device Architecture，统一计算设备架构）</span> Kernel Fusion 把多个小算子融成单次读写，榨干 NVIDIA GPU 的 Shared Memory 与显存带宽；**Orion** 与 **ANT-ACE** 用编译器把 PyTorch/ONNX 网络自动打包成 CKKS 槽向量、安排旋转路径并调度自举，替代极易出错的手工密码工程。
+4. **纯 FHE 处理大模型时，单芯片（Monolithic）ASIC<span style="color:#CC878E">（Application-Specific Integrated Circuit，专用集成电路）</span> 撞上了“光罩极限与容量墙”**：早期加速器（F1、CraterLake、BTS、ARK）靠塞进 256–512 MB 片上 SRAM 硬扛内存墙，但加密 BERT/ResNet-50 需要数十 GB 工作集；**Cinnamon** 改用多颗高性价比小芯片做 **Scale-Out 横向扩展**，以多级并行拆分替代巨型单芯片，把性能美元比（`Perf/$`）提升数倍。
+5. **纯 FHE 算非线性层太贵时，“CKKS + MPC 混合推理”切走另一半代价**：**Breaking the Layer Barrier (BLB)** 用 CKKS<span style="color:#CC878E">（Cheon-Kim-Kim-Song，CKKS 近似算术全同态加密方案）</span> 算线性层、用多方安全计算<span style="color:#CC878E">（Multi-Party Computation，MPC）</span>算 Softmax/GeLU/LayerNorm，并用 CKKS 的原生 Rescaling 打破逐层截断壁垒，将通信瓶颈压缩一个数量级以上。
 
 ### 0.2 三条阅读路线
 
@@ -322,9 +322,9 @@ $$
 
 ### 2.2 算术强度与 Roofline 模型：为什么 FHE 是极端 Memory-Bound ★★★
 
-体系结构论文用来判定“瓶颈到底在算力还是在内存”的黄金工具是 **Roofline 模型**（Williams et al., 2009）。
+体系结构论文用来判定“瓶颈到底在算力还是在内存”的黄金工具是 **Roofline 模型**<span style="color:#CC878E">（Roofline Model，性能屋顶模型）</span>（Williams et al., 2009）。
 
-#### 1. 核心指标：算术强度（Arithmetic Intensity, AI）
+#### 1. 核心指标：算术强度<span style="color:#CC878E">（Arithmetic Intensity，算术强度，AI）</span>
 
 $$
 \text{AI} = \frac{\text{总计算操作数（Ops）}}{\text{片外内存（HBM/DRAM）访存字节数（Bytes）}} \quad [\text{Ops/Byte}]
@@ -1031,7 +1031,7 @@ CKKS 是**定点数近似计算**系统。明文实数 $m$ 编码为整数多项
 
 ### 7.1 为什么 Transformer 隐私推理催生“混合 HE + MPC”路线 ★★
 
-在**两方安全推理（Private Inference, 2PC）**场景下（客户端持有隐私输入 $x$，服务器持有专有模型权重 $W$，目标是客户端只拿到最终推理结果，互相不泄露输入和权重）：
+在**两方安全推理<span style="color:#CC878E">（Private Inference，两方安全推理，2PC）</span>**场景下（客户端持有隐私输入 $x$，服务器持有专有模型权重 $W$，目标是客户端只拿到最终推理结果，互相不泄露输入和权重）：
 
 - **纯 FHE 路线的问题**：
   1. 客户端算力极轻（只需加密上传、最后解密，甚至可以离线等待）；

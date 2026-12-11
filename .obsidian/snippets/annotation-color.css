@@ -1,0 +1,9 @@
+.callout[data-callout="annotation"] {
+  --callout-color: 164, 204, 116;
+  --callout-icon: lucide-pencil;
+}
+
+.callout[data-callout="annotation"] .callout-title,
+.callout[data-callout="annotation"] .callout-content {
+  color: #A4CC74;
+}
