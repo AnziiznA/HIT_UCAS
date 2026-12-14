@@ -3,7 +3,10 @@
   --callout-icon: lucide-pencil;
 }
 
-.callout[data-callout="annotation"] .callout-title,
-.callout[data-callout="annotation"] .callout-content {
+.callout[data-callout="annotation"] .callout-title {
   color: #A4CC74;
+}
+
+.callout[data-callout="annotation"] .callout-content {
+  color: var(--text-normal);
 }

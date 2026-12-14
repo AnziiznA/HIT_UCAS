@@ -242,9 +242,52 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
 
 **直觉**：为什么像 $Az \equiv 0 \pmod q$ 这种纯模线性方程问题，突然就能用高维欧氏球和格基约化来分析？靠的就是 **$q$-ary 格**。
 
+> [!annotation]- 批注：什么是“纯模线性方程” $Az \equiv 0 \pmod q$？为什么靠 $q$-ary 格就能用欧氏球与格基约化分析？
+> **一、什么是“纯模线性方程” $Az \equiv 0 \pmod q$？**
+> - **$A$** 是已知的 $n \times m$ 整数矩阵（通常未知数多于方程，$m > n$），**$z = (z_1, \dots, z_m)^\top \in \mathbb{Z}^m$** 是待求的整数向量。
+> - **$\equiv 0 \pmod q$** 读作“模 $q$ 余数为 $0$”，即左边算出来**正好是 $q$ 的整数倍（能被 $q$ 整除）**。它把线代里的齐次方程 $Az = 0$ 从“严格等于 $0$”放宽为“是 $q$ 的整数倍”。
+> - **例子**：取 $q = 7$、$A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 1 & 5 \end{bmatrix}$，方程即要求 $z_1 + 2z_2 + 3z_3$ 与 $4z_1 + z_2 + 5z_3$ 同时为 $7$ 的倍数；代入 $z = (1, 0, 2)^\top$ 得 $7$ 与 $14$，均满足。
+> - **为什么说“纯”**：从表面看它只是纯代数/算余数的解方程问题，不涉及距离、角度或球体（若再要求找到“很短”的非零整数解，就构成 **SIS 问题**）。
+>
+> **二、$q$-ary 格如何把它翻译成几何问题？**
+> 1. **全部整数解天然构成一张格**：把所有满足 $Az \equiv 0 \pmod q$ 的整数向量收集成 $\Lambda_q^\perp(A)$。若 $z_1, z_2$ 是解，则 $A(z_1 - z_2) \equiv 0 \pmod q$ 仍是解（加法/减法封闭），且所有解都在 $\mathbb{Z}^m$ 上（天然离散），满足 1.1 节格的定义。
+> 2. **为何叫 $q$-ary 格**：把任意解的任意坐标加上 $q$ 的整数倍，模 $q$ 后结果不变仍是解，因此网格每隔距离 $q$ 周期性重复（包含 $q\mathbb{Z}^m$ 子格）。
+> 3. **2D 极简例子**：取 $q = 5$、$A = \begin{bmatrix} 1 & 2 \end{bmatrix}$，方程 $z_1 + 2z_2 \equiv 0 \pmod 5$ 的整数解包含 $(0,0),(5,0),(0,5),(-2,1),(1,2),(3,1)$ 等，画在 $\mathbb{R}^2$ 上恰好是由基向量 $(-2,1)^\top$ 和 $(1,2)^\top$ 生成的二维网格。
+> 4. **代数 $\to$ 几何武器对接**：
+>    - **欧氏球（Minkowski / 高斯启发式）**：问“方程有没有长度 $< R$ 的短非零解”，等价于问“以原点为球心、半径 $R$ 的高维欧氏球内有没有非零格点”，可用 $\det(\Lambda_q^\perp(A)) \le q^n$ 估算最短解尺度；
+>    - **格基约化（LLL / BKZ）**：先写出解空间的一组长而歪的坏基，交给 LLL/BKZ 压短，输出的短基向量就是方程的短解；
+>    - **LWE 同理**：像空间 $q$-ary 格 $\Lambda_q(A)$ 对应无噪点阵 $A^\top s \pmod q$，LWE 样本 $b \equiv A^\top s + e \pmod q$ 即“格点被小噪声 $e$ 推偏一点”，破解 LWE 因此等价于找最近格点（CVP / BDD）。
+
 1. **对偶格（Dual Lattice）**：
    $$ \mathcal{L}^* = \{ y \in \text{span}(\mathcal{L}) \mid \langle x, y \rangle \in \mathbb{Z}, \;\forall x \in \mathcal{L} \} $$
    若满秩基为 $B$，则对偶格基为 $B^{-\top}$，且 $\det(\mathcal{L}^*) = \det(\mathcal{L})^{-1}$。原格最短向量越长，对偶格就越密（Banaszczyk 转移定理：$1 \le \lambda_1(\mathcal{L}) \lambda_n(\mathcal{L}^*) \le n$）。
+
+   > [!annotation]- 批注：逐符号拆解对偶格定义 $\mathcal{L}^*$
+   > 整条公式直译为：**在原格 $\mathcal{L}$ 所在的同一个实数线性空间里，收集所有满足“与原格中每一个格点做点积全都是整数”的向量 $y$。**
+   >
+   > - **$\mathcal{L}^*$**：原格 $\mathcal{L}$ 的对偶格（上标 `*` 表示“对偶”）。
+   > - **$y \in \text{span}(\mathcal{L})$**：候选向量 $y$ 必须落在 $\mathcal{L}$ 张成的实数线性空间内。满秩时它就是整个 $\mathbb{R}^n$；但非满秩时（如 2D 网格平放在 $\mathbb{R}^3$ 的 $xy$ 平面），任意竖直向量 $(0,0,c)^\top$ 与网格点积皆为 $0 \in \mathbb{Z}$，不限制在 $\text{span}(\mathcal{L})$ 内就会把整条连续 $z$ 轴吸进来，破坏离散性。
+   > - **$\langle x, y \rangle \in \mathbb{Z},\;\forall x \in \mathcal{L}$**：对原格里**任意**格点 $x$，欧氏内积 $x^\top y$ 都是整数。实操中**只需验证 $y$ 与原格的 $n$ 个基向量 $b_1,\dots,b_n$ 点积均为整数**即可（因任意格点是基向量的整线性组合，整数乘加仍为整数）。
+   >
+   > **小例子**：
+   > - **1D**：$\mathcal{L} = 3\mathbb{Z}$（基为 $3$），满足 $3y \in \mathbb{Z}$ 的只有 $y = k/3$，故 $\mathcal{L}^* = \frac{1}{3}\mathbb{Z}$。
+   > - **2D**：取基 $b_1=(2,0)^\top,\; b_2=(1,1)^\top$，需满足 $2y_1 \in \mathbb{Z}$ 且 $y_1+y_2 \in \mathbb{Z}$；如 $y=(0.5,0.5)^\top$ 满足条件（$\in \mathcal{L}^*$），而 $y=(0.5,0)^\top$ 得 $y_1+y_2=0.5 \notin \mathbb{Z}$（$\notin \mathcal{L}^*$）。
+
+   > [!annotation]- 批注：对偶格基 $B^{-\top}$、行列式倒数与 Banaszczyk 转移定理推导
+   > 1. **为什么满秩对偶格基为 $B^{-\top}$**：满秩基 $B \in \mathbb{R}^{n\times n}$ 可逆，$B^{-\top} := (B^{-1})^\top = (B^\top)^{-1}$。任意原格点写作 $Bu$（$u \in \mathbb{Z}^n$），则：
+   >    $$
+   >    (Bu)^\top y = u^\top (B^\top y) \in \mathbb{Z},\;\forall u \in \mathbb{Z}^n \iff B^\top y = v \in \mathbb{Z}^n \iff y = B^{-\top} v
+   >    $$
+   >    可见所有对偶格点正是 $B^{-\top}$ 的整线性组合，故 $B^{-\top}$ 为 $\mathcal{L}^*$ 的基。
+   > 2. **为什么 $\det(\mathcal{L}^*) = \det(\mathcal{L})^{-1}$**：这里 $^{-1}$ 是实数倒数。因为转置不改行列式、求逆使行列式取倒数：
+   >    $$
+   >    \det(\mathcal{L}^*) = \left|\det(B^{-\top})\right| = \left|\det(B^{-1})\right| = \frac{1}{|\det(B)|} = \det(\mathcal{L})^{-1}
+   >    $$
+   >    几何上意味着**原格越稀疏（基本域体积大），对偶格就越稠密（基本域体积小）**。
+   > 3. **Banaszczyk 转移定理 $1 \le \lambda_1(\mathcal{L})\lambda_n(\mathcal{L}^*) \le n$**：其中 $\lambda_1(\mathcal{L})$ 是原格最短非零向量长度，$\lambda_n(\mathcal{L}^*)$ 是对偶格中凑齐 $n$ 个线性无关向量的最小球半径。
+   >    - **左半边 $1 \le \lambda_1(\mathcal{L})\lambda_n(\mathcal{L}^*)$**：取原格最短非零向量 $x$（$\|x\|_2=\lambda_1(\mathcal{L})$）。对偶格那 $n$ 个长度 $\le \lambda_n(\mathcal{L}^*)$ 的线性无关向量张成整个空间，不可能全与 $x$ 正交，故必存在 $y \in \mathcal{L}^*$ 使 $\langle x, y \rangle \in \mathbb{Z} \setminus \{0\}$，即 $|\langle x, y \rangle| \ge 1$。由柯西-施瓦茨不等式得 $1 \le |\langle x, y \rangle| \le \|x\|_2 \|y\|_2 \le \lambda_1(\mathcal{L})\lambda_n(\mathcal{L}^*)$。
+   >    - **右半边 $\lambda_1(\mathcal{L})\lambda_n(\mathcal{L}^*) \le n$**：改写为 $\frac{1}{\lambda_1(\mathcal{L})} \le \lambda_n(\mathcal{L}^*) \le \frac{n}{\lambda_1(\mathcal{L})}$，说明两者严格成反比量级——**原格最短向量越长，对偶格在所有 $n$ 个方向上就越密**。
+   > 4. **2D 验算例子**：取 $B = \begin{bmatrix} 2 & 0 \\ 0 & 5 \end{bmatrix}$（$n=2$），则 $\det(\mathcal{L})=10,\; \lambda_1(\mathcal{L})=2$；对偶格基 $B^{-\top} = \begin{bmatrix} 1/2 & 0 \\ 0 & 1/5 \end{bmatrix}$，得 $\det(\mathcal{L}^*)=1/10 = \det(\mathcal{L})^{-1}$，且 $\lambda_2(\mathcal{L}^*)=0.5$，乘积 $\lambda_1(\mathcal{L})\lambda_2(\mathcal{L}^*)=2\times 0.5 = 1 \in [1, 2]$。
 2. **两类核心 $q$-ary 格**：给定模 $q$ 随机矩阵 $A \in \mathbb{Z}_q^{n \times m}$（通常 $m > n$）：
    - **正交 $q$-ary 格**（对应 **SIS**<span style="color:#CC878E">：Short Integer Solution，小整数解问题</span>）：
      $$ \Lambda_q^\perp(A) = \{ z \in \mathbb{Z}^m \mid A z \equiv 0 \pmod q \}, \qquad \det(\Lambda_q^\perp(A)) \le q^n $$
