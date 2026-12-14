@@ -155,7 +155,8 @@ Obsidian&Zotreo/                      ← 仓库根 = ResearchVault / Obsidian v
 - 输出路径：所有前置知识指南统一放在 `前置知识指南/<论文简称> 前置知识学习指南.md`，不要再放回 `精读笔记/<collection>/`。
 - Frontmatter：`title`、`aliases`、`subtitle`、`type: study-guide`、`tags`、`created`、`target_paper` 或 `target_papers`、`target_reader`、`collection`、`companion_files`。
 - 全篇所有主要专业缩写与英文简称，首次出现处写成 `ABBR<span style="color:#CC878E">（Full English Name，中文翻译）</span>`（括号展开部分统一用 `#CC878E` 标色），并与术语表保持一致。
-- 标色是“术语释义专用通道”：全篇只允许 `#CC878E` 一种颜色，不得出现第二种色值、`<mark>`、`==高亮==` 或背景色；颜色不承担强调，强调一律用粗体。四种合法变体——标准形括号在 span 内；术语本身已在括号内时只染括号内部、右括号留在 span 外；span 后紧跟公式或符号时改用全角冒号；方法名与代码符号无通行英文全称时只标中文释义。表格单元格同样适用。细则见 `skills/paper-prerequisite-guide/SKILL.md` §5.1。
+- 标色严格分通道：Markdown 正文行内 `<span>` 只允许 `#CC878E` 一种术语释义色，不得出现第二种行内色值、`<mark>`、`==高亮==` 或背景色；颜色不承担强调，强调一律用粗体。四种合法变体——标准形括号在 span 内；术语本身已在括号内时只染括号内部、右括号留在 span 外；span 后紧跟公式或符号时改用全角冒号；方法名与代码符号无通行英文全称时只标中文释义。表格单元格同样适用。细则见 `skills/paper-prerequisite-guide/SKILL.md` §5.1。
+- 阅读批注统一使用原位默认折叠的 `> [!annotation]- 批注：<问题或主题>`，由 `.obsidian/snippets/annotation-color.css` 控制渲染：**标题与图标强调色固定为绿色 `#A4CC74`（RGB `164, 204, 116`），展开后的批注内容保持与正文一致（`var(--text-normal)`）**；严禁在 Markdown 中手写 `<span style="color:#A4CC74">` 上色。细则见 `skills/paper-prerequisite-guide/SKILL.md` §5.2。
 - 检查点问题末尾用 `^q-章-节-题号`；答案 1–2 句；原文按钮用 `[[#标题|🔘 原文：x.y]]`；章节末尾用 `> **↩ 检查点回跳**：[[#^q-...|x.y-题号]]`。
 - 每章 2–4 个检查点；同一知识点对应多个问题时用 ` · ` 连接。
 - 三档自测约为：概念 10 题、论证 10 题、批判与科研视角 8 题；答案要点指回章节。
@@ -172,7 +173,7 @@ Obsidian&Zotreo/                      ← 仓库根 = ResearchVault / Obsidian v
 - 数字、公式、图表结论可追溯；玩具参数与论文真实参数分开。
 - 每个检查点有答案、原文链接和回跳；标题与 block ID 全部通过校验。
 - 缩写首次出现按 `#CC878E` 标色标注英文全称和中文翻译；术语表译名一致。
-- 颜色语义单一：`grep -rhoE 'color:\s*#[0-9A-Fa-f]{6}'` 去重后只返回 `#CC878E`，且 `==高亮==`、`<mark>` 计数为 0。
+- 颜色语义分通道：Markdown 内 `grep -rhoE 'color:\s*#[0-9A-Fa-f]{6}'` 去重后只返回 `#CC878E`，`==高亮==`、`<mark>` 计数为 0；`.obsidian/snippets/annotation-color.css` 仅将 `[!annotation]` 标题渲染为 `#A4CC74`（RGB `164, 204, 116`），`.callout-content` 为 `var(--text-normal)`。
 - 不写成论文翻译或领域教科书；准确性优先于速度。
 
 ## 使用建议

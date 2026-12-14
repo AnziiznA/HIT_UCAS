@@ -268,7 +268,7 @@ companion_files:
 - [ ] 每个问题有 `🔘 原文` 链接，且目标标题存在；
 - [ ] 每个原文知识点有 `↩ 检查点回跳`，且目标 block ID 存在；
 - [ ] 全篇所有主要专业缩写与英文简称，首次出现处都按 `ABBR<span style="color:#CC878E">（Full English Name，中文翻译）</span>` 标注规范的英文全称、中文翻译与规定颜色（`#CC878E`）；
-- [ ] Markdown 正文行内 `<span>` 只允许 `#CC878E`（术语释义），阅读批注统一使用 `> [!annotation]- 批注：...` 并由 `.obsidian/snippets/annotation-color.css` 渲染为 `#A4CC74`（禁止在 Markdown 中手写 `<span style="color:#A4CC74">`），且不得出现其他色值、`<mark>`、`==高亮==` 或背景色（见 §5.1、§5.2）；
+- [ ] Markdown 正文行内 `<span>` 只允许 `#CC878E`（术语释义），阅读批注统一使用 `> [!annotation]- 批注：...` 并由 `.obsidian/snippets/annotation-color.css` 将标题渲染为 `#A4CC74`、展开内容保持正文颜色（`var(--text-normal)`）（禁止在 Markdown 中手写 `<span style="color:#A4CC74">`），且不得出现其他色值、`<mark>`、`==高亮==` 或背景色（见 §5.1、§5.2）；
 - [ ] 自测题有答案要点；
 - [ ] 常见误区和适用边界已写清；
 - [ ] `git diff --check` 无空白错误。
@@ -322,7 +322,7 @@ companion_files:
 
 ### 5.1 术语标色规则（固定色 `#CC878E`）
 
-本仓库仅允许两种语义色且严格分通道使用：**术语释义用 `#CC878E`（行内 `<span>`）**，**阅读批注用 `#A4CC74`（`[!annotation]-` Callout，由 CSS snippet 控制，见 §5.2）**。颜色不是强调手段，也不是排版装饰。
+本仓库仅允许两种语义色且严格分通道使用：**术语释义用 `#CC878E`（行内 `<span>`）**，**阅读批注标题用 `#A4CC74`、展开内容与正文同色（`[!annotation]-` Callout，由 CSS snippet 控制，见 §5.2）**。颜色不是强调手段，也不是排版装饰。
 
 强制约束：
 
@@ -356,32 +356,36 @@ grep -rhoE 'color:\s*#[0-9A-Fa-f]{6}' . | sed 's/.*color:\s*//' | sort | uniq -c
 grep -rn -- '==\|<mark' . | wc -l
 ```
 
-### 5.2 阅读批注规则（固定色 `#A4CC74`，`[!annotation]` 折叠 Callout）
+### 5.2 阅读批注规则（标题固定色 `#A4CC74`、展开内容同正文，`[!annotation]` 折叠 Callout）
 
-在阅读学习指南时针对特定段落或列表项补充问答批注，统一采用原位默认折叠的 `[!annotation]` Callout，并通过 Obsidian CSS snippet 固定渲染为 `#A4CC74`（RGB `164, 204, 116`）：
+在阅读学习指南时针对特定段落或列表项补充问答批注，统一采用原位默认折叠的 `[!annotation]` Callout，并通过 Obsidian CSS snippet 将批注标题与强调色固定渲染为 `#A4CC74`（RGB `164, 204, 116`），展开后的批注内容保持与普通正文颜色一致（`var(--text-normal)`）：
 
 - **写法**：在被提问段落或列表项下方插入 `> [!annotation]- 批注：<问题或主题>`。若位于有序或无序列表项内部，保持与该列表项正文相同的缩进（如 3 空格），且末尾不留多余空行以免打断后续列表编号；批注内的块公式 `$$...$$` 与段落间空行每行均须保留 `>` 前缀。
-- **固定色值与 CSS 实现**：批注颜色固定为 `#A4CC74`（RGB `164, 204, 116`），由 `.obsidian/snippets/annotation-color.css` 统一控制（并在 `.obsidian/appearance.json` 的 `enabledCssSnippets` 中启用 `annotation-color`）：
+- **固定色值与 CSS 实现**：批注标题与图标强调色固定为 `#A4CC74`（RGB `164, 204, 116`），展开内容区固定为 `var(--text-normal)` 与正文颜色保持一致；由 `.obsidian/snippets/annotation-color.css` 统一控制（并在 `.obsidian/appearance.json` 的 `enabledCssSnippets` 中启用 `annotation-color`）：
   ```css
   .callout[data-callout="annotation"] {
     --callout-color: 164, 204, 116;
     --callout-icon: lucide-pencil;
   }
 
-  .callout[data-callout="annotation"] .callout-title,
-  .callout[data-callout="annotation"] .callout-content {
+  .callout[data-callout="annotation"] .callout-title {
     color: #A4CC74;
+  }
+
+  .callout[data-callout="annotation"] .callout-content {
+    color: var(--text-normal);
   }
   ```
 - **强制约束**：
   - 严禁在 Markdown 中手写 `<span style="color:#A4CC74">` 或其他行内色值给批注上色；
+  - 批注展开内容（`.callout-content`）不得染成绿色或其他彩色，须保持与正文一致（`var(--text-normal)`）；
   - 严禁把 `[!annotation]` 当普通提示或强调框滥用（一般说明请用 `[!note]` / `[!tip]`，重点强调请用粗体）；
   - 阅读批注默认保持折叠（`[!annotation]-`），避免打断主线阅读流。
 
-自检命令（核对 CSS 片段色值固定为 `164, 204, 116` 与 `#A4CC74`）：
+自检命令（核对标题色固定为 `164, 204, 116` 与 `#A4CC74`，且 `.callout-content` 为 `var(--text-normal)`）：
 
 ```bash
-grep -nE '164, 204, 116|#A4CC74' .obsidian/snippets/annotation-color.css
+grep -nE '164, 204, 116|#A4CC74|var\(--text-normal\)' .obsidian/snippets/annotation-color.css
 ```
 
 ## 6. 常见失败模式
@@ -396,7 +400,7 @@ grep -nE '164, 204, 116|#A4CC74' .obsidian/snippets/annotation-color.css
 | 检查点没有答案 | 无法自测 | 每个问题写 1–2 句答案 |
 | 只有单向链接 | 阅读跳转断裂 | 问题→原文、原文→问题都要有 |
 | 术语无中文名 | 初学者卡住 | 首次出现用 `#CC878E` 标注英文全称与中文名，并进术语表 |
-| 标色越界 | 读者分不清颜色含义，复跑结果不一致 | 行内只用 `#CC878E` 标释义，批注统一用 `[!annotation]-`（CSS 渲染 `#A4CC74`），强调改用粗体，见 §5.1–5.2 |
+| 标色越界 | 读者分不清颜色含义，复跑结果不一致 | 行内只用 `#CC878E` 标释义，批注统一用 `[!annotation]-`（CSS 仅将标题渲染为 `#A4CC74`，展开内容保持正文色），强调改用粗体，见 §5.1–5.2 |
 
 ## 7. Agent 执行协议
 
