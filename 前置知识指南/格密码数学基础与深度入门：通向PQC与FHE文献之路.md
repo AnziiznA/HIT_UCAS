@@ -301,8 +301,62 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
 
 > 几乎所有 PQC 和 FHE 论文都会在参数节写一句："We choose parameters to achieve $\lambda \ge 128$-bit security estimated by Lattice Estimator under the Core-SVP model." 下面拆开它的全部算账细节。
 
+> [!annotation]- 批注：SVP、LLL、BKZ 的整体作用与核心数学补充
+> **先看整体作用（三者不是并列概念，而是一条“考题 + 预处理器 + 主力引擎”的流水线）：**
+> - **SVP（最短向量问题）是“终极考题”**：破解格密码（从 LWE / SIS 构造的格里拽出短私钥或短噪声）最终都要归结为求解高维 SVP 或其近似版。
+> - **LLL 是“廉价快速预处理器”**：多项式时间内把又长又歪的坏基初步整理短直，但视野只有相邻 $2$ 维，高维精度指数退化，单靠它破不了现代格密码。
+> - **BKZ-$\beta$ 是“主力攻城引擎 & 安全标尺”**：把 LLL 的 $2$ 维窗口扩大到连续 $\beta$ 维，反复调用**精确 $\beta$ 维 SVP 求解器**逼近全格最短向量；攻破所需最小块大小 $\beta$ 直接决定了密码方案的安全比特数。
+> - 整体工作流：**输入坏基 $\xrightarrow{\text{LLL 快速热身}}$ 初步约化基 $\xrightarrow{\text{BKZ-}\beta\text{ 滑动调用 }\beta\text{ 维精确 SVP}}$ 极短向量（攻破 / 估参）**。
+>
+> **一、SVP 的数学补充：本质是什么，求解器怎么算？**
+> - **数学本质（整数二次规划）**：给定基矩阵 $B \in \mathbb{R}^{m \times n}$，精确 SVP 求解的是：
+>   $$
+>   \min_{x \in \mathbb{Z}^n \setminus \{0\}} \|B x\|_2^2 = \min_{x \in \mathbb{Z}^n \setminus \{0\}} x^\top (B^\top B) x
+>   $$
+>   去掉整数限制只是一道简单的最小特征值题，但离散整数约束 $x \in \mathbb{Z}^n \setminus \{0\}$ 会引发高维组合爆炸。
+> - **两类精确 $\beta$ 维 SVP 求解器（供 BKZ 内部调用）**：
+>   1. **枚举法（Enumeration）**：沿 GSO 正交坐标从后往前做深度优先树搜索，剪枝穷举半径 $R$ 的球内全部整点；**内存极省（多项式空间）**，但时间为**超指数 $2^{O(\beta \log \beta)}$**，仅适合较小块 $\beta \lesssim 70$。
+>   2. **格筛法（Lattice Sieving）**：先采样约 $2^{0.2075\beta}$ 个格向量，不断寻找夹角 $< 60^\circ$ 的向量对做差（因 $\cos\theta > \frac{1}{2}$ 必有 $\|u - v\|_2 < \max(\|u\|_2, \|v\|_2)$），逐轮筛出更短向量；时间为**单指数 $2^{0.292\beta + o(\beta)}$**（量子版借助 Grover 加速近邻搜索降至 $2^{0.265\beta + o(\beta)}$），是大块 $\beta$ 的最强求解器与 Core-SVP 定参基准，代价是需约 $2^{0.2075\beta}$ 指数级内存。
+>
+> **二、LLL 的数学补充（速览，详推见下方第 1 条批注）**
+> - LLL 仅通过两类**保格初等整列变换**（$|\det U|=1$，不改变格点与 $\det(\mathcal{L})$）在多项式时间内完成整理：按倒序做**尺寸约化** $b_i \leftarrow b_i - \lfloor\mu_{i,j}\rceil b_j$ 压出 $|\mu_{i,j}| \le 0.5$，再按相邻 $2$ 维 **Lovász 条件**交换排序以均衡 GSO 长度轮廓，从而推出 $\|b_1\|_2 \le 2^{(n-1)/2}\lambda_1(\mathcal{L})$。低维（如 $n=2$）几乎直接命中 $\lambda_1$，高维下因 $2$ 维局部误差连乘放大而仅作 BKZ 预处理。
+>
+> **三、BKZ-$\beta$ 的数学补充：投影子格、滑动窗口与 $\delta_0(\beta)$**
+> - **正交投影子格 $\mathcal{L}_{[j, k]}$**：记 $\pi_j(v)$ 为向量 $v$ 去除 $\text{span}(b_1, \dots, b_{j-1})$ 分量后的正交投影（只保留 $\tilde{b}_j, \dots, \tilde{b}_n$ 方向）。对窗口 $[j, k]$（$k = \min(j+\beta-1, n)$），定义维度 $\le \beta$ 的局部子格：
+>   $$
+>   \mathcal{L}_{[j, k]} = \mathcal{L}\big(\pi_j(b_j),\, \pi_j(b_{j+1}),\, \dots,\, \pi_j(b_k)\big)
+>   $$
+> - **滑动窗口一轮（Tour）流程**：窗口起点 $j$ 从 $1$ 滑到 $n-1$：先在 $\mathcal{L}_{[j,k]}$ 上调用一次**精确 $\beta$ 维 SVP 求解器**，得到最短投影向量对应的整系数 $(c_j,\dots,c_k)$ 并还原出原格向量 $v = \sum_{r=j}^k c_r b_r$；若 $\|\pi_j(v)\|_2 < \|\tilde{b}_j\|_2$，则将 $v$ 插入第 $j$ 位并用 **LLL** 消去线性相关、恢复满秩基，随后窗口右移反复迭代。
+> - **两端特例**：$\beta = 2$ 时窗口只含相邻 $2$ 维，本质退化为 **LLL**；$\beta = n$ 时退化为直接求解全格精确 SVP（即 **HKZ 约化**，质量最优但 $2^{0.292n}$ 代价不可承受）。
+> - **根 Hermite 因子 $\delta_0(\beta)$**：多轮约化后输出长度满足 $\|b_1\|_2 \approx \delta_0(\beta)^n \det(\mathcal{L})^{1/n}$，在大 $\beta$ 下按高斯启发式渐近满足：
+>   $$
+>   \delta_0(\beta) \approx \left(\frac{\beta}{2\pi e}(\pi\beta)^{1/\beta}\right)^{\frac{1}{2(\beta-1)}}
+>   $$
+>   增大 $\beta$ 会让 $\delta_0(\beta)$ 更接近 $1$（找到更短向量），但单次筛法代价 $2^{0.292\beta}$ 呈指数飙升——这正是现代格密码在效率与安全性之间权衡定参的核心依据。
+
 1. **LLL**<span style="color:#CC878E">（Lenstra-Lenstra-Lovász，LLL 格基约化算法）</span>：
    在**多项式时间**内把任意坏基约化到满足 Lovász 条件，输出的第一向量长度满足 $\|b_1\|_2 \le 2^{(n-1)/2} \lambda_1(\mathcal{L})$。由于近似因子是指数级 $2^{n/2}$，当 $n \ge 500$ 时 LLL 完全无法直接破译现代格密码，但它是一切高级攻击的免费预处理步骤。
+
+   > [!annotation]- 批注：LLL 怎么把系数压到 $|\mu_{i,j}| \le 0.5$、为何整张格不变，以及 Lovász 条件与 $2^{(n-1)/2}$ 怎么来？
+   > **一、尺寸约化：如何确保所有 GSO 系数 $|\mu_{i,j}| \le 0.5$？**
+   > 整理第 $i$ 根基向量 $b_i$ 时，对每个 $j < i$ 把 $\mu_{i,j}$ 四舍五入取最近整数 $c = \lfloor \mu_{i,j} \rceil \in \mathbb{Z}$，执行：
+   > $$
+   > b_i \leftarrow b_i - c \cdot b_j
+   > $$
+   > 1. **为何立刻落进 $[-0.5, 0.5]$**：因为 $b_j \in \text{span}(b_1, \dots, b_{i-1})$，减去它不改变任何正交基 $\tilde{b}_k$，且新系数 $\mu_{i,j}^{\text{new}} = \mu_{i,j} - \lfloor \mu_{i,j} \rceil$ 必然满足 $|\mu_{i,j}^{\text{new}}| \le 0.5$。
+   > 2. **为何必须倒序 $j = i-1, i-2, \dots, 1$**：因 $b_j = \tilde{b}_j + \sum_{k=1}^{j-1}\mu_{j,k}\tilde{b}_k$ **不含**编号大于 $j$ 的 $\tilde{b}_{j+1},\dots,\tilde{b}_{i-1}$，减 $c\,b_j$ 只会连带改动前面的 $\mu_{i,k}$（$k<j$），而**绝不破坏已经修好的后面系数**（$k>j$）。例如 $\mu_{3,2}=2.7,\;\mu_{3,1}=0.2,\;\mu_{2,1}=0.4$：先修 $j=2$（减 $3b_2$）得 $\mu_{3,2}=-0.3,\;\mu_{3,1}=-1.0$；再修 $j=1$（加 $b_1$）得 $\mu_{3,1}=0$，且 $\mu_{3,2}=-0.3$ 纹丝不动。
+   >
+   > **二、为什么 $b_i \leftarrow b_i - c \cdot b_j$（$c \in \mathbb{Z}$）整张格完全不变？**
+   > 以 $b'_2 = b_2 - 3b_1$（$b_1$ 不动）为例，直接检验**双向整数可达**：
+   > - **新基 $\subseteq$ 旧基（不多出新点）**：$x_1 b_1 + x_2 b'_2 = (x_1 - 3x_2)b_1 + x_2 b_2$，系数仍是整数，必在旧格内。
+   > - **旧基 $\subseteq$ 新基（不漏掉旧点）**：移项得 $b_2 = b'_2 + 3b_1$，故 $y_1 b_1 + y_2 b_2 = (y_1 + 3y_2)b_1 + y_2 b'_2$，系数仍是整数，旧格里任意点新基全能走到。
+   > - **对比两个反例**：若系数用小数（如 GSO 里的 $b_2 - 0.5 b_1$），会走出旧格之外（多出非格点，所以 GSO 的 $\tilde{b}_i$ 只作辅助标尺、绝不替换原基）；若把基向量乘整数（如 $b'_2 = 2b_2$），移项需走半步 $b_2 = \frac{1}{2}b'_2$，会丢掉一半格点。
+   > - **矩阵视角**：该操作等价于右乘初等幺模矩阵 $U = \begin{bmatrix} 1 & -c \\ 0 & 1 \end{bmatrix}$，满足 $\det(U) = 1$ 且 $U^{-1} = \begin{bmatrix} 1 & +c \\ 0 & 1 \end{bmatrix}$ 全为整数，因此整张格纹丝不动。
+   >
+   > **三、Lovász 条件、GSO 顺序依赖与 $2^{(n-1)/2}$ 近似界**
+   > - **为何需要交换基向量顺序**：GSO 强依赖基向量排列顺序，且 $\prod_{i=1}^n \|\tilde{b}_i\|_2 = \det(\mathcal{L})$ 恒定（此消彼长）。标准 Lovász 条件（$\delta = \frac{3}{4}$）要求 $\frac{3}{4}\|\tilde{b}_{k-1}\|_2^2 \le \|\tilde{b}_k\|_2^2 + \mu_{k,k-1}^2\|\tilde{b}_{k-1}\|_2^2$；一旦不满足，说明把 $b_k$ 调到 $b_{k-1}$ 前面能让靠前的正交长度显著变短，立即交换（$\det = -1$ 仍保格）并重新倒序尺寸约化。
+   > - **三行导出 $2^{(n-1)/2}$**：将 $|\mu_{k,k-1}| \le \frac{1}{2}$ 代入 Lovász 条件得 $\|\tilde{b}_k\|_2^2 \ge \frac{1}{2}\|\tilde{b}_{k-1}\|_2^2$，一路递推有 $\|\tilde{b}_i\|_2 \ge 2^{-(i-1)/2}\|b_1\|_2 \ge 2^{-(n-1)/2}\|b_1\|_2$；而格中任意非零向量长度都不小于 $\min_i \|\tilde{b}_i\|_2$，故 $\lambda_1(\mathcal{L}) \ge 2^{-(n-1)/2}\|b_1\|_2$，即 $\|b_1\|_2 \le 2^{(n-1)/2}\lambda_1(\mathcal{L})$。
+   > - **注（维数 $n$ 的含义）**：这里的 $n$ 是**格的维度（秩）**，而非多项式最高次数；映射到多项式体制时，RLWE（模 $X^N+1$，共 $N$ 项系数）对应 $n = N$，MLWE（秩 $k$）对应基础维度 $n = kN$（如 ML-KEM-512 为 $2\times 256 = 512$），实际攻击格维数通常更大。
 2. **BKZ-$\beta$（Block Korkine-Zolotarev）**：
    用**块大小（Block Size）$\beta$** 在计算时间与基质量之间连续折中：每次取连续 $\beta$ 维的 GSO 投影子格，调用一次**精确 $\beta$ 维 SVP（Shortest Vector Problem，最短向量问题）求解器**（目前最强的是**格筛法 Lattice Sieving**），然后滑动窗口反复迭代。
    - **约化质量**：输出向量长度满足 $\|b_1\|_2 \approx \delta_0(\beta)^n \det(\mathcal{L})^{1/n}$，根 Hermite 因子 $\delta_0(\beta)$ 随 $\beta$ 增大而趋近 $1$。
