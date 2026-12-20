@@ -430,10 +430,91 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
    $$ A z \equiv 0 \pmod q \quad \text{且} \quad \|z\|_2 \le \beta $$
    **几何本质**：在正交 $q$-ary 格 $\Lambda_q^\perp(A)$ 中寻找长度不超过 $\beta$ 的短向量（必须要求 $\beta < q$，否则 $(q, 0, \dots, 0)^\top$ 是平凡解）。主要用于抗碰撞哈希和格数字签名。
 
+   > [!annotation]- 批注：一句话看懂 SIS
+   > **一句话总结**：SIS 的本质，就是**把随机矩阵 $A$ 的各列当成一堆模 $q$ “大砝码”，不许全拿 $0$ 也不许偷懒拿 $q$ 个凑整，只用极小的整系数（$\|z\|_2 \le \beta < q$）把它们刚好配平到模 $q$ 归零**——不限系数大小时随便配，一卡死“极小整系数”就在高维格里难如登天。
 2. **容错学习问题（LWE, Learning With Errors, Regev 2005）**：
    给定秘密向量 $s \in \mathbb{Z}_q^n$（从均匀分布或短分布采样），公开样本由独立均匀行 $a_i \xleftarrow{\$} \mathbb{Z}_q^n$ 与小误差 $e_i \leftarrow \chi$ 组成，堆叠成矩阵形式：
    $$ b = A s + e \pmod q, \qquad A \in \mathbb{Z}_q^{m \times n}, \; s \in \mathbb{Z}_q^n, \; e \in \mathbb{Z}^m $$
+
+   > [!annotation]- 批注：如何直觉理解 LWE、矩阵堆叠 $b = As + e \pmod q$ 与各符号含义？
+   > **一句话直译**：LWE（容错学习）的本质，就是“**解一组被故意掺入了一点点小误差的模 $q$ 线性方程组**”。
+   >
+   > **一、先看故事：谁公开、谁保密、难在哪？**
+   > 1. **藏好秘密**：心里想好一组 $n$ 个秘密数字，记作列向量 $s = (s_1, s_2, \dots, s_n)^\top$（私钥）。
+   > 2. **出 $m$ 道“带一点误差”的算术题**：第 $i$ 道题随机抽 $n$ 个系数 $a_i = (a_{i,1}, \dots, a_{i,n})$，算出内积 $\langle a_i, s \rangle$ 后，**偷偷加上一个小随机误差 $e_i$**（如 $+1, -1, 0$），模 $q$ 得到 $b_i$：
+   >    $$
+   >    a_{i,1}s_1 + a_{i,2}s_2 + \dots + a_{i,n}s_n + e_i \equiv b_i \pmod q \qquad (i = 1, \dots, m)
+   >    $$
+   >    每一组 $(a_i, b_i)$ 就是一个公开样本。
+   > 3. **公开 vs 保密**：对外只公开系数行 $a_1,\dots,a_m$、带噪结果 $b_1,\dots,b_m$ 与模数 $q$；秘密 $s$ 和误差 $e_1,\dots,e_m$ 全部藏起来。
+   > 4. **难在哪**：若无误差（$e_i = 0$），普通高斯消元瞬间就能解出 $s$；一旦每条方程都混进未知小误差 $e_i$，消元时误差会互相乘加放大导致彻底算崩，高维（$n$ 达几百上千）下连量子计算机也无法高效反推 $s$。
+   >
+   > **二、什么叫“堆叠成矩阵形式”？**
+   > 把 $m$ 条方程竖着摞到一起，每一条方程对应矩阵 $A$ 的一行：
+   > $$
+   > \begin{cases}
+   > \langle a_1, s \rangle + e_1 \equiv b_1 \pmod q \\
+   > \langle a_2, s \rangle + e_2 \equiv b_2 \pmod q \\
+   > \vdots \\
+   > \langle a_m, s \rangle + e_m \equiv b_m \pmod q
+   > \end{cases}
+   > \;\Longleftrightarrow\;
+   > \underbrace{\begin{bmatrix} b_1 \\ b_2 \\ \vdots \\ b_m \end{bmatrix}}_{b \;(m\times 1)}
+   > =
+   > \underbrace{\begin{bmatrix} a_{1,1} & \cdots & a_{1,n} \\ a_{2,1} & \cdots & a_{2,n} \\ \vdots & \ddots & \vdots \\ a_{m,1} & \cdots & a_{m,n} \end{bmatrix}}_{A \;(m\times n)}
+   > \underbrace{\begin{bmatrix} s_1 \\ \vdots \\ s_n \end{bmatrix}}_{s \;(n\times 1)}
+   > +
+   > \underbrace{\begin{bmatrix} e_1 \\ e_2 \\ \vdots \\ e_m \end{bmatrix}}_{e \;(m\times 1)}
+   > \pmod q
+   > $$
+   > $As$ 是一次算出 $m$ 道题的无误差真值，加上 $e$ 是给每道题各自叠加上小误差，最后对 $q$ 取余得到公开向量 $b$。
+   >
+   > **三、逐符号对照**
+   > - **$s \in \mathbb{Z}_q^n$**：$n$ 维秘密列向量（私钥）；可从 $\{0,\dots,q-1\}$ 均匀抽取，也可从短分布（如 $\{-1,0,1\}$）抽取。
+   > - **$a_i \xleftarrow{\$} \mathbb{Z}_q^n$**：第 $i$ 道题的公开系数行向量；“独立均匀行”指各行互相独立、每个系数等概率随机抽取，排成 $A$ 的第 $i$ 行。
+   > - **$\chi$（读 chi）**：小误差概率分布（如离散高斯或中心二项分布），值集中在 $0$ 附近、远小于 $q$。
+   > - **$e_i \leftarrow \chi$**：按分布 $\chi$ 抽取第 $i$ 道题的小误差（箭头无 `$`，因为不是均匀分布）。
+   > - **$A \in \mathbb{Z}_q^{m \times n}$**：由 $m$ 个行向量 $a_i$ 上下堆叠成的 $m$ 行 $n$ 列公开矩阵（**注意尺寸与上一条 SIS 的 $n \times m$ 相反**，LWE 中方程数 $m$ 通常大于未知数个数 $n$）。
+   > - **$e \in \mathbb{Z}^m$**：$m$ 个小误差组成的整列向量（写 $\mathbb{Z}^m$ 不带下标 $q$，强调它是有正有负的小整数）。
+   > - **$b = As + e \pmod q$**：最终公开的 $m$ 维模 $q$ 带噪结果向量。
+   >
+   > **四、对照下方超小参数例子（$n=2, m=3, q=17$）**
+   > 藏起秘密 $s=(4,10)^\top$ 与小误差 $e=(1,-1,0)^\top$，对公开矩阵 $A$ 逐行算 $b = As + e \pmod{17}$：
+   > - 第 1 行：$5\times 4 + 11\times 10 + (+1) = 131 \equiv 12 \pmod{17}$
+   > - 第 2 行：$14\times 4 + 3\times 10 + (-1) = 85 \equiv 0 \pmod{17}$
+   > - 第 3 行：$2\times 4 + 9\times 10 + 0 = 98 \equiv 13 \pmod{17}$
+   >
+   > 对外只公开 $A$ 和 $b = (12, 0, 13)^\top$；攻击者看到的就是“每条结果都被偷偷加减了未知小误差”的模 17 方程组，高维下无法反推出 $s$。
+
    - **Search-LWE**<span style="color:#CC878E">（搜索版 LWE）</span> vs **Decision-LWE**<span style="color:#CC878E">（判定版 LWE）</span>：前者要求从 $(A, b)$ 中求出 $s$；后者要求区分 $(A, b)$ 究竟是 LWE 样本还是 $\mathbb{Z}_q^{m\times n} \times \mathbb{Z}_q^m$ 上的**真均匀随机样本**。当 $q$ 为多项式素数等常见模数时，**Decision-LWE 与 Search-LWE 多项式时间等价**！这就直接赋予了 LWE 密文“看起来像真随机数”的伪随机性，即满足 IND-CPA<span style="color:#CC878E">（Indistinguishability under Chosen-Plaintext Attack，选择明文攻击下的不可区分性）</span>安全。
+
+     > [!annotation]- 批注：Search-LWE 与 Decision-LWE 为何等价？如何推出伪随机性与 IND-CPA？
+     > 整段话串起了格密码安全证明的一条核心因果链：
+     > $$
+     > \text{算不出私钥（Search-LWE）} \;\Longleftrightarrow\; \text{分不清真假（Decision-LWE）} \;\Longrightarrow\; \text{密文像纯乱码（伪随机性）} \;\Longrightarrow\; \text{猜不出明文（IND-CPA）}
+     > $$
+     >
+     > **一、两种考题：抓真凶（Search）vs 辨真假（Decision）**
+     > - **Search-LWE（搜索版）**：明确告诉你 $b = As + e \pmod q$，要求从公开的 $(A, b)$ 中把私钥 $s$ 算出来。
+     > - **Decision-LWE（判定版）**：给一对 $(A, b)$，以各 50% 概率来自“真 LWE 样本”或“真均匀随机样本” $\mathbb{Z}_q^{m\times n} \times \mathbb{Z}_q^m$（$\times$ 为笛卡尔积，表示 $A$ 随机抽、$b$ 也完全独立乱填，两者毫无关系）。只要求你以明显高于瞎蒙（50%）的概率分辨真假。
+     >
+     > **二、为什么“辨真假”和“算私钥”多项式时间等价？（为何要 $q$ 为多项式素数？）**
+     > - **Search $\Rightarrow$ Decision（显然）**：若能算出 $s$，验算 $b - As \pmod q$ 是否全是小整数即可瞬间分辨真假。
+     > - **Decision $\Rightarrow$ Search（核心归约）**：哪怕手里只有一个极弱的“真假分辨器”，也能把 $s = (s_1,\dots,s_n)^\top$ 的每个分量逐个套出来。以套出第 1 个分量 $s_1$ 为例：
+     >   1. 猜一个候选值 $g \in \{0, 1, \dots, q-1\}$；
+     >   2. 对每条样本 $(a_i, b_i)$ 独立抽均匀随机数 $r_i \xleftarrow{\$} \mathbb{Z}_q$，构造改造样本：
+     >      $$
+     >      a'_i = a_i + (r_i, 0, \dots, 0) \pmod q, \qquad b'_i = b_i + r_i \cdot g \pmod q
+     >      $$
+     >   3. 检查新样本差值：$b'_i - \langle a'_i, s \rangle = e_i + r_i(g - s_1) \pmod q$：
+     >      - **猜对了（$g = s_1$）**：$r_i(g - s_1) = 0$，新样本依然是合法的 **LWE 样本**；
+     >      - **猜错了（$g \ne s_1$）**：因 $q$ 为素数，非零数 $(g - s_1)$ 模 $q$ 可逆，$r_i(g - s_1)$ 会把 $b'_i$ 彻底打散成**真均匀随机样本**。
+     >   4. 喂给分辨器，只有 $g = s_1$ 会被判为 LWE；同理依次套出 $s_2,\dots,s_n$。
+     > - **为什么要求“$q$ 为多项式素数”**：**素数**保证 $g \ne s_1$ 时乘以 $r_i$ 能均匀铺满整个 $\mathbb{Z}_q$；**多项式大小**保证逐个试 $g$ 最多只需 $q$ 次，解出完整 $s$ 总共只需 $n \cdot q$（多项式时间）。因此只要算不出 $s$，就必然连真假都分不清。
+     >
+     > **三、为什么这直接推出“伪随机性”与 IND-CPA 安全？**
+     > - **什么是 IND-CPA**：攻击者自选两条明文 $m_0, m_1$ 交给加密者随机挑一个加密；拿到密文后，即使能无限次用公钥自测加密，也猜不出密文对应 $m_0$ 还是 $m_1$（猜对率趋近 50%）。
+     > - **伪随机性 + 一次一密效应**：Decision-LWE 困难说明 LWE 样本在计算上与真均匀随机数不可区分（伪随机性）。LWE 加密（无论是单样本形式 $c = (a, \langle a,s\rangle + e + \lfloor q/2\rfloor \mu \bmod q)$，还是下方公钥形式 $v = r^\top b + \lfloor q/2\rfloor \mu \bmod q$）都是用 LWE 伪随机输出去掩盖明文；而在模 $q$ 下，**真均匀随机数加上 $0$ 或加上 $\lfloor q/2\rfloor$ 后分布完全一致**，因此无论加密 `0` 还是 `1`，密文在攻击者眼里全像纯随机乱码，直接满足 IND-CPA 安全。
    - **为什么必须加噪声 $e$？** 若 $e = 0$，攻击者只需取 $n$ 组线性无关方程做 $O(n^3)$ 高斯消元即可秒解出唯一 $s$；一旦加上 $e$，高斯消元会把各方程的噪声线性混合放大导致解完全崩坏，问题在几何上瞬间变成 $\Lambda_q(A^\top)$ 上的 **BDD 问题**。
 
 **超小参数 Toy LWE 加解密手动演算（$n=2, q=17, m=3$）**：
@@ -468,6 +549,23 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
    从随机比特串抽 $2\eta$ 个比特 $(a_1,\dots,a_\eta, b_1,\dots,b_\eta)$，输出 $x = \sum_{i=1}^\eta (a_i - b_i) \in [-\eta, \eta]$，方差为 $\eta/2$。ML-KEM 用它替代离散高斯：只需几次位计数与减法，天然恒定时间执行、无浮点运算。
 3. **三元分布与稀疏私钥——FHE 常用选型**：
    FHE 中的私钥 $s$ 常取三元系数 $\{-1, 0, 1\}$，甚至是**固定汉明重量 $h$ 的稀疏三元分布**（如 $N=65536$ 中只有 $h=192$ 个非零 $\pm 1$）。原因很现实：在 FHE 解密与 KeySwitch 中，噪声经常乘以私钥范数 $\|s\|_1$；稀疏私钥把 $\|s\|_1$ 从 $2N/3$ 压到 $h$，能大幅减小噪声膨胀和自举门槛——但代价是 $h$ 过小时会招致针对稀疏密钥的 Meet-in-the-Middle<span style="color:#CC878E">（中途相遇攻击）</span>/ Dual<span style="color:#CC878E">（对偶）</span>组合攻击。
+
+   > [!annotation]- 批注：稀疏私钥如何把 $\|s\|_1$ 从 $2N/3$ 压到 $h$，并降低噪声膨胀与自举门槛？
+   > **一、$\|s\|_1$ 如何从 $2N/3$ 压到 $h$？—— 人为把绝大多数系数强行设成 $0$**
+   > - **$\|s\|_1$ 是 $\ell_1$ 范数**（所有系数绝对值之和）：$\|s\|_1 = |s_0| + |s_1| + \dots + |s_{N-1}|$。对三元系数 $\{-1, 0, +1\}$ 而言，每项绝对值非 $0$ 即 $1$，因此 **$\|s\|_1$ 恰好等于非零项（$\pm 1$）的个数**（汉明重量）。
+   > - **普通均匀三元私钥**：每个位置各以 $\frac{1}{3}$ 概率取 $-1, 0, +1$，非零项占 $\frac{2}{3}$，故 $\|s\|_1 \approx \frac{2N}{3}$（$N=65536$ 时约 $43691$ 个非零项）。
+   > - **稀疏私钥**：生成私钥时直接规定在 $N$ 个位置里**只随机挑 $h$ 个填 $\pm 1$，其余 $N-h$ 个全填 $0$**，于是 $\|s\|_1 = h$（$N=65536, h=192$ 时 $99.7\%$ 的系数都是 $0$，$\|s\|_1$ 缩小约 $227$ 倍）。
+   >
+   > **二、为何能大幅减小噪声膨胀？—— 乘以 $0$ 吞掉了绝大部分误差项**
+   > - 在 FHE 的解密、模数切换（ModSwitch / Rescale）与 KeySwitch 中，舍入引入的小误差向量 $\tau$（如 $|\tau_i| \le 0.5$）在解密展开时会与私钥做内积：
+   >   $$
+   >   \langle \tau,\; s \rangle = \tau_0 s_0 + \tau_1 s_1 + \dots + \tau_{N-1} s_{N-1}
+   >   $$
+   > - 其最坏上界满足 $|\langle \tau, s \rangle| \le \|\tau\|_\infty \cdot \|s\|_1$，典型标准差 $\propto \sqrt{\|s\|_1}$。均匀三元私钥会把约 $43691$ 个小误差累加在一起，而稀疏私钥（$h=192$）因 $99.7\%$ 的位置 $s_i = 0$ 直接消掉了对应误差项，只有 $192$ 项参与累加——上界降约 $227$ 倍，典型标准差降约 $\sqrt{227} \approx 15$ 倍。
+   >
+   > **三、为何能大幅降低自举（Bootstrapping）门槛？**
+   > - 自举需在密文下同态执行解密式 $c_0 + c_1 \cdot s \pmod q$，其中最消耗乘法深度的一步是用多项式逼近“模 $q$ 折返”（例如 CKKS 中逼近三角函数）。
+   > - 未取模前 $c_0 + c_1 \cdot s$ 的波动幅度跨越约 $K$ 个 $q$ 的周期（受 $\|s\|_1$ 控制，典型值 $\propto \sqrt{\|s\|_1}$）。将 $\|s\|_1$ 从 $2N/3$ 压到 $h$ 后，待逼近的模 $q$ 周期数 $K$ 骤减，所需近似多项式次数更低、乘法深度更浅，叠加更慢的噪声增长，自举的精度与门槛随之大幅改善。
 
 > **↩ 检查点回跳**：[[#^q-2-6-4|2.6-4]]
 
