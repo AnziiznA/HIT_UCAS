@@ -316,7 +316,7 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
 >   去掉整数限制只是一道简单的最小特征值题，但离散整数约束 $x \in \mathbb{Z}^n \setminus \{0\}$ 会引发高维组合爆炸。
 > - **两类精确 $\beta$ 维 SVP 求解器（供 BKZ 内部调用）**：
 >   1. **枚举法（Enumeration）**：沿 GSO 正交坐标从后往前做深度优先树搜索，剪枝穷举半径 $R$ 的球内全部整点；**内存极省（多项式空间）**，但时间为**超指数 $2^{O(\beta \log \beta)}$**，仅适合较小块 $\beta \lesssim 70$。
->   2. **格筛法（Lattice Sieving）**：先采样约 $2^{0.2075\beta}$ 个格向量，不断寻找夹角 $< 60^\circ$ 的向量对做差（因 $\cos\theta > \frac{1}{2}$ 必有 $\|u - v\|_2 < \max(\|u\|_2, \|v\|_2)$），逐轮筛出更短向量；时间为**单指数 $2^{0.292\beta + o(\beta)}$**（量子版借助 Grover 加速近邻搜索降至 $2^{0.265\beta + o(\beta)}$），是大块 $\beta$ 的最强求解器与 Core-SVP 定参基准，代价是需约 $2^{0.2075\beta}$ 指数级内存。
+>   2. **格筛法（Lattice Sieving）**：先采样约 $2^{0.2075\beta}$ 个格向量，不断寻找夹角 $< 60^\circ$ 的向量对做差（因 $\cos\theta > \frac{1}{2}$ 必有 $\|u - v\|_2 < \max(\|u\|_2, \|v\|_2)$），逐轮筛出更短向量；时间为**单指数 $2^{0.292\beta + o(\beta)}$**（量子版借助 Grover 加速近邻搜索降至 $2^{0.265\beta + o(\beta)}$），是大块 $\beta$ 的最强求解器与 Core-SVP 定参基准，代价是需约 $2^{0.2075\beta}$ 指数级内存（$60^\circ$ 与 $2^{0.2075\beta}$ 完整推导见下方第 2 条格筛法批注）。
 >
 > **二、LLL 的数学补充（速览，详推见下方第 1 条批注）**
 > - LLL 仅通过两类**保格初等整列变换**（$|\det U|=1$，不改变格点与 $\det(\mathcal{L})$）在多项式时间内完成整理：按倒序做**尺寸约化** $b_i \leftarrow b_i - \lfloor\mu_{i,j}\rceil b_j$ 压出 $|\mu_{i,j}| \le 0.5$，再按相邻 $2$ 维 **Lovász 条件**交换排序以均衡 GSO 长度轮廓，从而推出 $\|b_1\|_2 \le 2^{(n-1)/2}\lambda_1(\mathcal{L})$。低维（如 $n=2$）几乎直接命中 $\lambda_1$，高维下因 $2$ 维局部误差连乘放大而仅作 BKZ 预处理。
@@ -361,6 +361,41 @@ $$ B = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad U = \begin{bmatrix} 
    用**块大小（Block Size）$\beta$** 在计算时间与基质量之间连续折中：每次取连续 $\beta$ 维的 GSO 投影子格，调用一次**精确 $\beta$ 维 SVP（Shortest Vector Problem，最短向量问题）求解器**（目前最强的是**格筛法 Lattice Sieving**），然后滑动窗口反复迭代。
    - **约化质量**：输出向量长度满足 $\|b_1\|_2 \approx \delta_0(\beta)^n \det(\mathcal{L})^{1/n}$，根 Hermite 因子 $\delta_0(\beta)$ 随 $\beta$ 增大而趋近 $1$。
    - **指数时间代价（筛法）**：经典筛法需 $2^{0.292\beta + o(\beta)}$ 次操作；量子筛法（用 Grover 加速邻近向量搜索）需 $2^{0.265\beta + o(\beta)}$ 次操作。
+
+   > [!annotation]- 批注：格筛法为什么是 $60^\circ$？高维球冠概率 $(\sin 60^\circ)^\beta$ 与 $2^{0.2075\beta} / 2^{0.292\beta}$ 怎么推出来的？
+   > **一、4 行余弦定理：为什么夹角 $< 60^\circ$ 做差一定变短？**
+   > 不失一般性设 $\|u\|_2 \ge \|v\|_2 > 0$（即 $\max(\|u\|_2, \|v\|_2) = \|u\|_2$），两向量夹角 $\theta < 60^\circ \iff \cos\theta > \frac{1}{2}$：
+   > $$
+   > \begin{aligned}
+   > \|u - v\|_2^2 &= \|u\|_2^2 + \|v\|_2^2 - 2\|u\|_2\|v\|_2 \cos\theta \\
+   > &< \|u\|_2^2 + \|v\|_2^2 - \|u\|_2\|v\|_2 \\
+   > &= \|u\|_2^2 - \|v\|_2\underbrace{\big(\|u\|_2 - \|v\|_2\big)}_{\ge\, 0} \le \|u\|_2^2
+   > \end{aligned}
+   > $$
+   > 两边开根号即得 $\|u - v\|_2 < \|u\|_2 = \max(\|u\|_2, \|v\|_2)$。
+   > - **几何直觉**：等长两向量夹角正好 $60^\circ$ 时围成等边三角形（底边 $u - v$ 与腰等长，打平）；只要顶角比 $60^\circ$ 更尖，底边必然变短，可用短向量 $v$ 把长向量 $u$ 削短并替换放回池子（对称地，夹角 $> 120^\circ$ 即 $\cos\theta < -\frac{1}{2}$ 时，做加法 $u + v$ 同样必变短）。
+   >
+   > **二、高维球冠概率：$\Pr[\theta(u, v) < 60^\circ] \approx (\sin 60^\circ)^\beta$ 怎么算出来的？**
+   > 固定单位向量 $u$ 在 $\beta$ 维单位球面 $S^{\beta-1}$ 的北极点，随机撒单位向量 $v$（余纬度 $\theta \in [0, \pi]$），则 $\theta < \alpha$ 对应扣在北极的半张角 $\alpha$ 球冠。按纬度 $\theta$ 水平切片，截面是半径 $r = \sin\theta$ 的 $(\beta - 2)$ 维球面，面积微元正比于 $(\sin\theta)^{\beta - 2}\,\mathrm{d}\theta$，故精确概率为：
+   > $$
+   > \Pr[\theta < \alpha] = \frac{\displaystyle\int_0^{\alpha} (\sin\theta)^{\beta-2}\,\mathrm{d}\theta}{\displaystyle\int_0^{\pi} (\sin\theta)^{\beta-2}\,\mathrm{d}\theta}
+   > $$
+   > 当 $\beta$ 很大时，曲线 $(\sin\theta)^{\beta-2}$ 被各自区间最高峰主导（拉普拉斯近似）：
+   > 1. **分母（全貌挤在赤道 $\theta = \frac{\pi}{2}$）**：设 $\theta = \frac{\pi}{2} + t$，$\cos t \approx e^{-t^2/2}$，高斯积分得 $\int_0^\pi (\sin\theta)^{\beta-2}\,\mathrm{d}\theta \approx \int_{-\infty}^{+\infty} e^{-\frac{\beta-2}{2}t^2}\,\mathrm{d}t = \sqrt{\frac{2\pi}{\beta-2}} \sim \sqrt{\frac{2\pi}{\beta}}$。
+   > 2. **分子（球冠挤在帽檐 $\theta = \alpha < \frac{\pi}{2}$）**：设 $s = \alpha - \theta \ge 0$，$\ln\sin(\alpha-s) \approx \ln\sin\alpha - s\cot\alpha$，积分得 $\int_0^\alpha (\sin\theta)^{\beta-2}\,\mathrm{d}\theta \approx (\sin\alpha)^{\beta-2}\int_0^{+\infty} e^{-(\beta-2)(\cot\alpha)s}\,\mathrm{d}s = \frac{(\sin\alpha)^{\beta-1}}{(\beta-2)\cos\alpha}$。
+   > 3. **分子 $\div$ 分母**：
+   >    $$
+   >    \Pr[\theta < \alpha] \sim \frac{1}{\sqrt{2\pi\beta}\,\cos\alpha}\,(\sin\alpha)^{\beta-1}
+   >    $$
+   >    代入 $\alpha = 60^\circ$（$\sin 60^\circ = \frac{\sqrt{3}}{2},\;\cos 60^\circ = \frac{1}{2}$），多项式因子并入 $2^{o(\beta)}$，得 $\Pr[\theta(u, v) < 60^\circ] \approx (\sin 60^\circ)^\beta = \left(\frac{3}{4}\right)^{\beta/2} = 2^{-0.2075\beta + o(\beta)}$。
+   > - **一句话几何直觉**：高维球面面积几乎全集中在**赤道**（半径 $1$），半张角 $60^\circ$ 球冠面积几乎全集中在**帽檐**（半径 $\sin 60^\circ$），故面积比在指数级上就是 $(\sin 60^\circ / 1)^\beta$。
+   >
+   > **三、由此推出的 $2^{0.2075\beta}$ 内存与 $2^{0.292\beta}$ 时间**
+   > - **内存规模**：要让池子里总能凑出夹角 $< 60^\circ$ 的向量对不卡死，池子至少需常驻该概率倒数级别的向量数：
+   >   $$
+   >   N_{\text{list}} \approx \left(\frac{2}{\sqrt{3}}\right)^\beta = 2^{\,\log_2(2/\sqrt{3})\cdot\beta} \approx 2^{0.2075\beta} \qquad \left(\log_2\frac{2}{\sqrt{3}} = 1 - \frac{1}{2}\log_2 3 \approx 0.2075\right)
+   >   $$
+   > - **时间规模**：暴力两两比对需 $N_{\text{list}}^2 \approx 2^{0.415\beta}$；现代 BDGL16 筛法用局部敏感哈希（LSH）按方向分桶加速近邻查找，将经典时间指数压至 $\frac{1}{2}\log_2(3/2)\beta \approx \mathbf{0.292\beta}$（Core-SVP 经典安全模型基准）。
 3. **Core-SVP<span style="color:#CC878E">（Core Shortest Vector Problem，核心最短向量问题安全模型）</span>安全估算与两大攻击**：
    - **Core-SVP 保守模型**：只计算 BKZ-$\beta$ **调用一次** $\beta$ 维筛法的指数成本（忽略低阶项与多次调用系数），即经典安全强度 $\approx 0.292\beta$ bits，量子安全强度 $\approx 0.265\beta$ bits。因此要达到 128-bit 经典安全，通常必须迫使攻击者使用 $\beta \gtrsim 128/0.292 \approx 438$（实务往往取 $\beta \ge 450$）。
    - **Primal Attack（原攻击）**：把 LWE 实例 $(A, b=As+e)$ 经过 Kannan 嵌入变成齐次格，使 $(s, e, 1)$ 成为唯一的极短向量（uSVP），用 BKZ 找出来。
@@ -625,6 +660,26 @@ $$ \Phi_{2N}(X) = X^N + 1 $$
 由此定义整个领域最核心的两个环：
 
 $$ R = \frac{\mathbb{Z}[X]}{(X^N + 1)}, \qquad R_q = \frac{\mathbb{Z}_q[X]}{(X^N + 1)} $$
+
+> [!annotation]- 批注：逐句拆解分圆多项式 $\Phi_m(X)$、2 次幂坍缩 $X^N + 1$ 与分圆环 $R, R_q$
+> **一、分圆多项式 $\Phi_m(X)$ 逐词拆解（为何虚数抵消、系数全为整数？）**
+> - **$e^{2\pi i k / m}$ 与“本原”**：复平面单位圆 $m$ 等分的第 $k$ 个点（角度 $\frac{2\pi k}{m}$），满足 $m$ 次方等于 $1$（$m$ 次单位根）。条件 $\gcd(k, m) = 1$ 专门筛选出**必须走满 $m$ 步才第一次回到 $1$** 的**本原单位根**（排除提前回到 $1$ 的点；基础复习见 [[前置知识指南/UniZK 前置知识学习指南|UniZK 指南]] 2.4 节）。乘了多少个 $(X - r)$ 括号次数就是多少，恰好为欧拉函数 $N = \varphi(m)$。
+> - **首一、不可约与 $\in \mathbb{Z}[X]$**：每个一次因式 $X$ 系数为 $1$（**首一**），且在整数/有理数系数下不能再分解（**不可约**）。因 $\overline{e^{2\pi i k/m}} = e^{2\pi i (m-k)/m}$ 且 $\gcd(m-k, m) = \gcd(k, m) = 1$，$m \ge 3$ 时本原根严格上下**共轭成对**出现，两两相乘得 $X^2 - 2\cos(\frac{2\pi k}{m})X + 1 \in \mathbb{R}[X]$ 彻底消掉虚数 $i$；再由首一整式恒等式 $X^m - 1 = \prod_{d \mid m}\Phi_d(X)$ 逐层相除不产生分母，保证系数全为纯整数（如 $m=4$ 时 $\Phi_4(X)=(X-i)(X+i)=X^2+1$）。
+>
+> **二、为何 $m = 2^t = 2N$ 时坍缩为 $\Phi_{2N}(X) = X^N + 1$，且本原根均匀分布？**
+> - **次数减半**：$2^t$ 唯一素因子是 $2$，与它互素的恰为全部奇数（占一半），故 $N = \varphi(2^t) = 2^{t-1}$，$m = 2^t = 2N$。
+> - **平方差切两半**：$X^{2N} - 1 = (X^N - 1)(X^N + 1)$。把圆周 $2N$ 等分点 $r = e^{2\pi i k/(2N)}$ 代入 $r^N$，利用指数约分和欧拉公式 $e^{\pi i} = -1$ 得：
+>   $$
+>   r^N = \left(e^{2\pi i k / (2N)}\right)^N = e^{\pi i k} = (-1)^k
+>   $$
+>   - **偶数 $k$**（$r^N = +1$）：对应左半边 $X^N - 1$，至多走 $N$ 步提前回 $1$ 且与 $2N$ 不互素，全非本原根（例如 $m=8, N=4$ 时 $X^4 - 1 = 0$ 的 $4$ 个根为 $k=2,4,6,8$ 对应的 $i, -1, -i, 1$）；
+>   - **奇数 $k$**（$r^N = -1$）：对应右半边 $X^N + 1$；因 $2N = 2^t$，全部奇数自动满足 $\gcd(k, 2^t) = 1$，恰好囊括全部 $N$ 个本原根，中间 $N-1$ 项全消为 $0$，坍缩为 $\Phi_{2N}(X) = X^N + 1$。
+> - **为何唯有 2 次幂的本原根均匀分布？** 一般 $m$ 的本原根**并不等距**（如 $m=12$ 时互素点 $k\in\{1,5,7,11\}$ 相邻夹角交替为 $60^\circ, 120^\circ$）；而 $m=2^t$ 只保留全部奇数 $k = 2j+1$，角度 $\theta_j = \frac{\pi}{N} + j\cdot\frac{2\pi}{N}$ 严格等间距构成正 $N$ 边形——这正是下方“红利 4”中复数嵌入矩阵各列完全正交、无额外几何畸变的根本原因。
+>
+> **三、商环 $R = \mathbb{Z}[X]/(X^N + 1)$ 与 $R_q = \mathbb{Z}_q[X]/(X^N + 1)$ 怎么理解？**
+> - 横线不是普通除法，而是**商环（取余数）**记号（类比整数取模 $\mathbb{Z}_q = \mathbb{Z}/(q)$）。分母 $(X^N + 1)$ 意为强制规定 $X^N + 1 \equiv 0$，即运算中**每逢 $X^N$ 直接替换成 $-1$**。
+> - **$R$**：次数 $< N$ 的整系数多项式集合（如 $N=4$ 时，$(X^2+1)(X^3+2) = X^5+X^3+2X^2+2 \equiv X^3+2X^2-X+2$）。
+> - **$R_q$**：在 $R$ 基础上再加一层**系数模 $q$**（如上式在 $R_7$ 下得 $X^3+2X^2+6X+2$）。横向靠模 $X^N+1$ 锁死最多 $N$ 项，纵向靠模 $q$ 锁死系数大小，构成 PQC / FHE 存放公钥、私钥、明文与密文的标准容器。
 
 **四大工程红利**：
 1. **零代价降次**：由于 $X^N \equiv -1$，任何高次项只需把下标减 $N$ 并取相反数，完全无需通用多项式除法；
