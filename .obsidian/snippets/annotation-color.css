@@ -3,10 +3,19 @@
   --callout-icon: lucide-pencil;
 }
 
+.callout[data-callout="annotation"]:not(.is-collapsed) {
+  border: 1px solid #A4CC74;
+  border-radius: 8px;
+}
+
 .callout[data-callout="annotation"] .callout-title {
   color: #A4CC74;
 }
 
 .callout[data-callout="annotation"] .callout-content {
   color: var(--text-normal);
+}
+
+.hl-red {
+  color: #CC4213;
 }

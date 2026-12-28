@@ -268,7 +268,7 @@ companion_files:
 - [ ] 每个问题有 `🔘 原文` 链接，且目标标题存在；
 - [ ] 每个原文知识点有 `↩ 检查点回跳`，且目标 block ID 存在；
 - [ ] 全篇所有主要专业缩写与英文简称，首次出现处都按 `ABBR<span style="color:#CC878E">（Full English Name，中文翻译）</span>` 标注规范的英文全称、中文翻译与规定颜色（`#CC878E`）；
-- [ ] Markdown 正文行内 `<span>` 只允许 `#CC878E`（术语释义），阅读批注统一使用 `> [!annotation]- 批注：...` 并由 `.obsidian/snippets/annotation-color.css` 将标题渲染为 `#A4CC74`、展开内容保持正文颜色（`var(--text-normal)`）（禁止在 Markdown 中手写 `<span style="color:#A4CC74">`），且不得出现其他色值、`<mark>`、`==高亮==` 或背景色（见 §5.1、§5.2）；
+- [ ] Markdown 正文行内 `style="color:..."` 只允许 `#CC878E`（术语释义），阅读批注统一使用 `> [!annotation]- 批注：...` 并由 `.obsidian/snippets/annotation-color.css` 将标题渲染为 `#A4CC74`、展开态用 `1px solid #A4CC74` 圆角细边框（`border-radius: 8px`）框住、展开内容保持正文颜色（`var(--text-normal)`），个人阅读标红统一使用 `<span class="hl-red">...</span>`（由 CSS 渲染为 `#CC4213`，禁止 AI 在生成指南时主动添加、禁止手写 `<span style="color:#CC4213">` 或 `<span style="color:#A4CC74">`），且不得出现其他色值、`<mark>`、`==高亮==` 或背景色（见 §5.1–§5.3）；
 - [ ] 自测题有答案要点；
 - [ ] 常见误区和适用边界已写清；
 - [ ] `git diff --check` 无空白错误。
@@ -322,11 +322,11 @@ companion_files:
 
 ### 5.1 术语标色规则（固定色 `#CC878E`）
 
-本仓库仅允许两种语义色且严格分通道使用：**术语释义用 `#CC878E`（行内 `<span>`）**，**阅读批注标题用 `#A4CC74`、展开内容与正文同色（`[!annotation]-` Callout，由 CSS snippet 控制，见 §5.2）**。颜色不是强调手段，也不是排版装饰。
+本仓库仅允许**三种语义色**且严格分通道使用：**术语释义用 `#CC878E`（行内 `<span style="color:#CC878E">`）**，**阅读批注标题与展开态圆角细边框用 `#A4CC74`、展开内容与正文同色（`[!annotation]-` Callout，由 CSS snippet 控制，见 §5.2）**，**个人阅读标红用 `#CC4213`（行内 `<span class="hl-red">`，仅由读者在阅读时手动标记，见 §5.3）**。颜色不是强调手段，也不是排版装饰。
 
 强制约束：
 
-- **单色（行内 `<span>`）**：Markdown 正文行内 `<span>` 只允许 `#CC878E` 一种文字颜色，严禁在 Markdown 中手写 `<span style="color:#A4CC74">`。不得引入第二种行内色值，也不得用 `<mark>`、`==高亮==`、背景色、下划线来表达层级。
+- **单色（行内 `style="color:..."`）**：Markdown 正文行内 `style="color:..."` 只允许 `#CC878E` 一种文字颜色，严禁在 Markdown 中手写 `<span style="color:#A4CC74">` 或 `<span style="color:#CC4213">`；个人阅读标红必须使用 `<span class="hl-red">` 类名配合 CSS（见 §5.3），使行内色值自检 `grep -rhoE 'color:\s*#[0-9A-Fa-f]{6}'` 保持只返回 `#CC878E`。不得引入其他行内色值，也不得用 `<mark>`、`==高亮==`、背景色、下划线来表达层级。
 - **专用**：彩色 span 只包住紧跟术语的释义括号；正文句子、结论、警告一律不上色。强调用 `**粗体**`，函数名与字段名用行内代码，公式用 `$…$`。
 - **紧跟术语**：彩色 span 必须紧贴被解释的缩写、符号、英文术语或代码标识符，中间不插其他字符。
 - **括号归属**：默认括号在 span 内，写成 `ABBR<span style="color:#CC878E">（Full English Name，中文翻译）</span>`；右括号被切到 span 外属于错误写法。
@@ -356,16 +356,21 @@ grep -rhoE 'color:\s*#[0-9A-Fa-f]{6}' . | sed 's/.*color:\s*//' | sort | uniq -c
 grep -rn -- '==\|<mark' . | wc -l
 ```
 
-### 5.2 阅读批注规则（标题固定色 `#A4CC74`、展开内容同正文，`[!annotation]` 折叠 Callout）
+### 5.2 阅读批注规则（标题与展开态细边框固定色 `#A4CC74`、展开内容同正文，`[!annotation]` 折叠 Callout）
 
-在阅读学习指南时针对特定段落或列表项补充问答批注，统一采用原位默认折叠的 `[!annotation]` Callout，并通过 Obsidian CSS snippet 将批注标题与强调色固定渲染为 `#A4CC74`（RGB `164, 204, 116`），展开后的批注内容保持与普通正文颜色一致（`var(--text-normal)`）：
+在阅读学习指南时针对特定段落或列表项补充问答批注，统一采用原位默认折叠的 `[!annotation]` Callout，并通过 Obsidian CSS snippet 将批注标题与强调色固定渲染为 `#A4CC74`（RGB `164, 204, 116`），展开时用同色 `1px` 圆角细边框（`border-radius: 8px`）框住整条批注，折叠态不加边框，展开后的批注内容保持与普通正文颜色一致（`var(--text-normal)`）：
 
 - **写法**：在被提问段落或列表项下方插入 `> [!annotation]- 批注：<问题或主题>`。若位于有序或无序列表项内部，保持与该列表项正文相同的缩进（如 3 空格），且末尾不留多余空行以免打断后续列表编号；批注内的块公式 `$$...$$` 与段落间空行每行均须保留 `>` 前缀。
-- **固定色值与 CSS 实现**：批注标题与图标强调色固定为 `#A4CC74`（RGB `164, 204, 116`），展开内容区固定为 `var(--text-normal)` 与正文颜色保持一致；由 `.obsidian/snippets/annotation-color.css` 统一控制（并在 `.obsidian/appearance.json` 的 `enabledCssSnippets` 中启用 `annotation-color`）：
+- **固定色值与 CSS 实现**：批注标题与图标强调色固定为 `#A4CC74`（RGB `164, 204, 116`），展开态（`:not(.is-collapsed)`）加 `1px solid #A4CC74` 与 `border-radius: 8px` 圆角细框，展开内容区固定为 `var(--text-normal)` 与正文颜色保持一致；由 `.obsidian/snippets/annotation-color.css` 统一控制（并在 `.obsidian/appearance.json` 的 `enabledCssSnippets` 中启用 `annotation-color`）：
   ```css
   .callout[data-callout="annotation"] {
     --callout-color: 164, 204, 116;
     --callout-icon: lucide-pencil;
+  }
+
+  .callout[data-callout="annotation"]:not(.is-collapsed) {
+    border: 1px solid #A4CC74;
+    border-radius: 8px;
   }
 
   .callout[data-callout="annotation"] .callout-title {
@@ -375,18 +380,36 @@ grep -rn -- '==\|<mark' . | wc -l
   .callout[data-callout="annotation"] .callout-content {
     color: var(--text-normal);
   }
+
+  .hl-red {
+    color: #CC4213;
+  }
   ```
 - **强制约束**：
   - 严禁在 Markdown 中手写 `<span style="color:#A4CC74">` 或其他行内色值给批注上色；
   - 批注展开内容（`.callout-content`）不得染成绿色或其他彩色，须保持与正文一致（`var(--text-normal)`）；
+  - 圆角细框仅作用于展开态（`:not(.is-collapsed)`），边框线宽固定为 `1px`、颜色固定为 `#A4CC74`、圆角固定为 `8px`，折叠态保持无框以免打断阅读流；
   - 严禁把 `[!annotation]` 当普通提示或强调框滥用（一般说明请用 `[!note]` / `[!tip]`，重点强调请用粗体）；
   - 阅读批注默认保持折叠（`[!annotation]-`），避免打断主线阅读流。
 
-自检命令（核对标题色固定为 `164, 204, 116` 与 `#A4CC74`，且 `.callout-content` 为 `var(--text-normal)`）：
+自检命令（核对标题与展开态细边框固定为 `164, 204, 116`、`1px solid #A4CC74`、`border-radius: 8px`，`.callout-content` 为 `var(--text-normal)`，且 `.hl-red` 为 `#CC4213`）：
 
 ```bash
-grep -nE '164, 204, 116|#A4CC74|var\(--text-normal\)' .obsidian/snippets/annotation-color.css
+grep -nE '164, 204, 116|border: 1px solid #A4CC74|border-radius: 8px|color: #A4CC74|var\(--text-normal\)|\.hl-red|#CC4213' .obsidian/snippets/annotation-color.css
 ```
+
+### 5.3 个人阅读标红规则（固定色 `#CC4213`，`<span class="hl-red">` + `Ctrl+Q`）
+
+供读者在阅读学习指南时手动标记个人重点或待回头追问的句子，采用语义类名 `<span class="hl-red">重点文字</span>`，颜色统一由 `.obsidian/snippets/annotation-color.css` 中的 `.hl-red { color: #CC4213; }` 控制：
+
+- **快捷切换**：仓库内置本地插件 `.obsidian/plugins/reading-red-highlight/`，绑定快捷键 **`Ctrl+Q`**（在 `.obsidian/community-plugins.json` 中启用 `reading-red-highlight`）：
+  - 在**阅读视图**或**编辑视图**下选中单段内文字后按 `Ctrl+Q`，自动包裹 `<span class="hl-red">...</span>` 标红；
+  - 再次选中已标红片段（或其内部文字）按 `Ctrl+Q`，自动取消标红；
+  - 若选区跨多段、包含公式或跨越复杂 Markdown 语法（如链接/加粗边界），插件会提示按 `Cmd+E` 切到编辑视图后再按 `Ctrl+Q`，避免误伤源码。
+- **强制约束**：
+  - AI 编写或扩充前置知识指南时，**严禁主动添加** `<span class="hl-red">`（此通道仅保留给读者个人阅读标记）；
+  - AI 修改或补充已有指南时，**必须完整保留**读者已有的 `<span class="hl-red">...</span>` 标记，不得擅自删除或改写；
+  - 严禁手写 `<span style="color:#CC4213">`（必须走 `.hl-red` 类名通道，确保色值集中在 CSS 中管理且不污染行内色值自检）。
 
 ## 6. 常见失败模式
 
@@ -400,7 +423,7 @@ grep -nE '164, 204, 116|#A4CC74|var\(--text-normal\)' .obsidian/snippets/annotat
 | 检查点没有答案 | 无法自测 | 每个问题写 1–2 句答案 |
 | 只有单向链接 | 阅读跳转断裂 | 问题→原文、原文→问题都要有 |
 | 术语无中文名 | 初学者卡住 | 首次出现用 `#CC878E` 标注英文全称与中文名，并进术语表 |
-| 标色越界 | 读者分不清颜色含义，复跑结果不一致 | 行内只用 `#CC878E` 标释义，批注统一用 `[!annotation]-`（CSS 仅将标题渲染为 `#A4CC74`，展开内容保持正文色），强调改用粗体，见 §5.1–5.2 |
+| 标色越界 | 读者分不清颜色含义，复跑结果不一致 | 行内 `style="color:..."` 只用 `#CC878E` 标释义，批注统一用 `[!annotation]-`（CSS 将标题与展开态 1px 圆角细边框渲染为 `#A4CC74`，展开内容保持正文色），个人阅读标红仅限读者用 `<span class="hl-red">`（CSS `#CC4213`），强调改用粗体，见 §5.1–5.3 |
 
 ## 7. Agent 执行协议
 

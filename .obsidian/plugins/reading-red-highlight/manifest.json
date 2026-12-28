@@ -1,0 +1,9 @@
+{
+  "id": "reading-red-highlight",
+  "name": "Reading Red Highlight",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "在阅读视图与编辑视图中使用 Ctrl+Q 快速切换 <span class=\"hl-red\"> 标红（#CC4213）。",
+  "author": "Local Vault",
+  "isDesktopOnly": false
+}
